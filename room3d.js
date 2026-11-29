@@ -630,18 +630,22 @@ export function createRoom3D(host0,opts){
   function frame(){
     const t=(performance.now()-t0)/1000;
     orbit.yaw+=(orbit.ty-orbit.yaw)*.08;orbit.pitch+=(orbit.tp-orbit.pitch)*.08;
-    const sway=Math.sin(t*.3)*.012+orbit.yaw,dist=CAM.z;
+    const sway=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.sin(t*.3)*.012)+orbit.yaw,dist=CAM.z;
     cam.position.set(Math.sin(sway*3)*dist*.9+CAM.x,CAM.y+orbit.pitch*2.2,Math.cos(sway*3)*dist);
     cam.lookAt(.3,.5+orbit.pitch*.4,-.3);
     const ov=window.__r3cam;if(ov){cam.position.set(ov[0],ov[1],ov[2]);cam.lookAt(ov[3],ov[4],ov[5]);if(ov[6]&&cam.fov!==ov[6]){cam.fov=ov[6];cam.updateProjectionMatrix()}}
     if(av&&!holding){const u=av.userData;u.torso.scale.y=1+Math.sin(t*1.9)*.012;u.head.rotation.y=Math.sin(t*.55)*.12;u.head.rotation.x=Math.sin(t*.4)*.02;u.armL.rotation.z=Math.sin(t*1.9)*.015;u.armR.rotation.z=-Math.sin(t*1.9)*.015}
     composer.render();
   }
-  function loop(){if(!running)return;raf=requestAnimationFrame(loop);const n=performance.now();if(n-last<30)return;last=n;if(!canvas.isConnected||document.hidden)return;frame()}
+  /* the picture is only redrawn when it can be seen; with reduced motion, only when something changes */
+  const calm=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};let seen=true;
+  if(window.IntersectionObserver)new IntersectionObserver(l=>{seen=l[l.length-1].isIntersecting}).observe(canvas);
+  function loop(){if(!running)return;raf=requestAnimationFrame(loop);const n=performance.now();if(n-last<30)return;last=n;if(!canvas.isConnected||document.hidden||!seen)return;
+    if(calm.matches&&Math.abs(orbit.ty-orbit.yaw)<.001&&Math.abs(orbit.tp-orbit.pitch)<.001)return;frame()}
   function start(){if(running)return;running=true;loop()}
   function stop(){running=false;cancelAnimationFrame(raf)}
 
-  const disposeAll=o=>o.traverse(n=>{if(n.geometry)n.geometry.dispose();[].concat(n.material||[]).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});
+  const disposeAll=o=>o.traverse(n=>{if(n.geometry)n.geometry.dispose();[].concat(n.material||[]).forEach(m=>{['map','bumpMap','emissiveMap','normalMap','roughnessMap','metalnessMap','alphaMap'].forEach(k=>{if(m[k])m[k].dispose()});m.dispose()});if(n.shadow&&n.shadow.map)n.shadow.map.dispose()});
   /* put a built thing (or Emmett) at a place */
   function setPlace(key,p){
     const t=things[key];if(!t)return;
@@ -656,7 +660,7 @@ export function createRoom3D(host0,opts){
     else g.position.set(p.x,p.y,p.z);
   }
   function mark(){
-    if(ring){scene.remove(ring);ring.geometry.dispose();ring=null}
+    if(ring){scene.remove(ring);ring.geometry.dispose();ring.material.dispose();ring=null}
     const t=sel&&things[sel];if(!t)return;t.obj.updateMatrixWorld(true);ring=new THREE.BoxHelper(t.obj,'#FFD84D');ring.material.toneMapped=false;scene.add(ring);
   }
   function update(d){
@@ -708,5 +712,5 @@ export function createRoom3D(host0,opts){
   canvas.addEventListener('pointerup',e=>up(e,false));canvas.addEventListener('pointercancel',e=>up(e,true));
   canvas.addEventListener('pointerleave',()=>{if(!holding){orbit.ty=0;orbit.tp=0}});
   size();
-  return{canvas,update,select,resize,start,stop,setHost(h){host=h},screen(k){const t=things[k];if(!t)return null;frame();const c=new THREE.Box3().setFromObject(t.obj).getCenter(new THREE.Vector3()).project(cam),r=canvas.getBoundingClientRect();return{x:r.left+(c.x+1)/2*r.width,y:r.top+(1-c.y)/2*r.height}},point(x,y,z){const c=new THREE.Vector3(x,y,z).project(cam),r=canvas.getBoundingClientRect();return{x:r.left+(c.x+1)/2*r.width,y:r.top+(1-c.y)/2*r.height}},arrange(on){canvas.style.touchAction=on?'none':'pan-y'},things:()=>things,dispose(){stop();renderer.dispose()}};
+  return{canvas,stats(){frame();return{textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries}},update,select,resize,start,stop,setHost(h){host=h},screen(k){const t=things[k];if(!t)return null;frame();const c=new THREE.Box3().setFromObject(t.obj).getCenter(new THREE.Vector3()).project(cam),r=canvas.getBoundingClientRect();return{x:r.left+(c.x+1)/2*r.width,y:r.top+(1-c.y)/2*r.height}},point(x,y,z){const c=new THREE.Vector3(x,y,z).project(cam),r=canvas.getBoundingClientRect();return{x:r.left+(c.x+1)/2*r.width,y:r.top+(1-c.y)/2*r.height}},arrange(on){canvas.style.touchAction=on?'none':'pan-y'},things:()=>things,dispose(){stop();renderer.dispose()}};
 }

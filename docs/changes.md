@@ -14,6 +14,7 @@ Database rule changes are published by the owner in the Firebase console and rec
 
 | ID | Date | Type | Change | Checked | Undo |
 |---|---|---|---|---|---|
+| CHG-008 | 2026-11-28 | Normal | Release r7-2. Fixes PRB-006 to PRB-012 (offline start, saved practice, kept prizes, two devices, long history, late uploads, speed and 3D memory). Optional family sign-in with locked database rules kept ready. Nightly backup, restore tool and daily health check. No database rule change in this release | `python tests/run_checks.py`, including a new test for each fix; the new tests fail on r7-1 | Revert the release commit and push |
 | CHG-007 | 2026-11-28 | Normal | Release r7-1. Lower-paying star formulas, no Thursday extra, daily limits kept. Christmas things, tree and December presents. Seven new rooms, moving things, storage drawer, U.S. map. Birth details removed from files; these records added | All checks passed locally and on GitHub; live files match the repository. Headless Chrome only | Revert the release commit and push |
 | CHG-006 | 2026-11-18 | Normal | A separate app was added to this repository and removed the same day. No net change | GitHub checks passed | none needed |
 | CHG-005 | 2026-11-12 to 13 | Normal | Releases r6-1 to r6-6: 3D bedroom, avatar follows the closet, prize graphics, patterns, hair | Checks passed | git history |

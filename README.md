@@ -68,6 +68,9 @@ The family link looks like `https://jaboingboing488.github.io/brain-lab/#k=<secr
 3. Put the real family key in place of `__FAMILY_KEY__` in a private copy of `firestore.rules` and publish that copy in the Firebase console (Firestore Database → Rules). Never commit the private copy.
 4. Restrict the Firebase API key to the site's address in Google Cloud Console (Credentials → the browser key → Websites).
 
+## Keeping the data safe
+A nightly backup, a restore tool that only reports unless told to write, a daily health check, and an optional family sign-in. See the [runbook](docs/runbook.md).
+
 ## Records and releasing
 
 Service records (configuration, changes, incidents, runbook, improvements) are in [docs/](docs/README.md). To release a change, follow the [runbook](docs/runbook.md).

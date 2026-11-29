@@ -4,7 +4,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Brain Lab"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://a.espncdn.com; connect-src 'self' https://firestore.googleapis.com; base-uri 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://a.espncdn.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; object-src 'none'">
 <title>Brain Lab</title>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -747,9 +747,13 @@ function saveSession(s){
 }
 
 /* ---------- derived stats ---------- */
+/* while one screen is being drawn, nothing changes: work each total out once */
+var RC=null;
+function memoR(k,f){if(!RC)return f();if(!RC.has(k))RC.set(k,f());return RC.get(k)}
 const mathSess=()=>S.sessions.filter(s=>s.mode!=='spell'&&s.mode!=='nfl'&&s.mode!=='geo'&&s.mode!=='es');
 const nflSess=()=>S.sessions.filter(s=>s.mode==='nfl');
-function stats(){
+function stats(){return memoR('stats',statsNow)}
+function statsNow(){
   /* football is extra: its sessions give stars (plus collection prizes) but do not count toward the school streak */
   const ss=S.sessions.filter(s=>s.mode!=='nfl'),stars=totalStars();
   const days=new Set(ss.map(s=>dayNo(s.ts)));
@@ -1309,7 +1313,8 @@ const spellSess=()=>S.sessions.filter(s=>subjOf(s)==='spell');
 const allWords=()=>[...new Set(spLists().flatMap(l=>l.words))];
 const sentOf=w=>SENT[w]||null;
 const blankSent=w=>{const s=sentOf(w);return s?s.replace(new RegExp('\\b'+w+'\\b','i'),'_____'):null};
-function wordStats(){
+function wordStats(){return memoR('words',wordStatsNow)}
+function wordStatsNow(){
   const m={};
   spellSess().slice().sort((a,b)=>b.ts-a.ts).forEach(s=>(s.items||[]).forEach(i=>{if(i.w)(m[i.w]=m[i.w]||[]).push({ok:!!i.ok,h:!!i.h,t:i.g==='test'})}));
   return m;
@@ -1667,7 +1672,8 @@ const NFL_DAILY=3;
 const fbDay=()=>dayKey(nowMs());
 
 /* mastery, collection and prizes are all worked out from saved sessions, so they sync between homes */
-function nflInfo(list){
+function nflInfo(list){return memoR('nfl:'+list.length+':'+(list[0]&&list[0].id)+':'+(list.length&&list[list.length-1].id),()=>nflInfoNow(list))}
+function nflInfoNow(list){
   const att={};
   list.slice().sort((a,b)=>a.ts-b.ts).forEach(s=>(s.items||[]).forEach(i=>{if(i.k)(att[i.k]=att[i.k]||[]).push({ok:!!i.ok,h:!!i.h,c:i.c})}));
   const mastered=new Set(),level={};
@@ -1903,7 +1909,7 @@ function teamBack(t){
 const modeName=m=>({smart:'Smart Practice',guided:'Guided Practice',exam:'Practice Exam',spell:'Spelling',geo:'Geography',nfl:'Football Club',es:'Spanish'}[m]||m);
 const sessName=s=>subjOf(s)==='es'?'Spanish: '+((ES_GAMES[gameOf(s)]||{}).name||'practice'):s.mode==='spell'?'Spelling: '+((SP_GAMES[gameOf(s)]||{}).name||'practice'):s.mode==='nfl'?'Football: '+((FB_GAMES[gameOf(s)]||{}).name||'game'):s.mode==='geo'?'Geography: '+((GEO_GAMES[gameOf(s)]||{}).name||'practice'):modeName(s.mode);
 const fbOn=()=>S.settings.football!==false;
-const syncPill=()=>`<span class="pill plain"><i class="dot ${S.sync==='live'?'':'off'}"></i>${S.sync==='live'?'Synced':S.sync==='unlinked'?'Not linked':'This device only'}</span>`;
+const syncPill=()=>`<span class="pill plain"><i class="dot ${S.sync==='live'?'':'off'}"></i>${S.sync==='live'?'Synced':S.sync==='unlinked'?'Not linked':S.sync==='signin'?'Sign in needed':'This device only'}</span>`;
 function nav(title,right){return`<div class="navbar">${syncPill()}<span class="mid">${esc(title)}</span>${right||'<span></span>'}</div>`}
 function tabbar(on){
   const t=(k,l,c)=>`<button class="tab ${c||''} ${on===k?'on':''}" data-act="nav" data-v="${k}" aria-label="${l}">${ICON[k]}<span>${l}</span></button>`;
@@ -2582,7 +2588,8 @@ function geoProgress(){
 const ROOM_DEFAULT={wall:'cloud',sheets:'teal',pillow:'classic',rug:'round',curtains:'blue',lamp:'basic',deskA:'books',deskB:'none',laundry:'gray',dresser:'wood',pack:'teal',p1:'rex',p2:'none',p3:'none',p4:'none',globe:'none',telescope:'none',beanbag:'none',shelf:'none',lights:'none',hoop:'none'};
 const NEEDLAB={any:'',math:'math ',spell:'spelling ',geo:'geography ',nfl:'football '};
 const SUBMODES={math:['smart','guided','exam'],spell:['spell'],geo:['geo'],nfl:['nfl']};
-function subStars(sub){
+function subStars(sub){return memoR('sub:'+sub,()=>subStarsNow(sub))}
+function subStarsNow(sub){
   if(sub==='any')return stats().stars;
   if(sub==='school')return schoolStars();
   return starsFrom(S.sessions,[sub])+(sub==='nfl'?nflInfo(nflSess()).bonus:0);
@@ -2616,10 +2623,13 @@ const ROOMSLOTS={
 const ROOMGROUPS=[['bed','Bed',['sheets','pillow']],['floor','Floor',['rug','laundry','beanbag']],['walls','Walls',['wall','p1','p2','p3','p4','pack','lights','hoop']],['window','Window',['curtains','telescope']],['desk','Desk',['lamp','deskA','deskB','shelf']],['dresser','Dresser',['dresser','globe']]];
 function roomOpt(slot,id){return ROOMSLOTS[slot][1].find(x=>x.id===id)||ROOMSLOTS[slot][1][0]}
 function capDay(list,cap){const d={};list.forEach(s=>{const k=dayNo(s.ts);d[k]=(d[k]||0)+(s.stars||0)});return Object.values(d).reduce((n,v)=>n+Math.min(v,cap),0)}
-function bestStreak(){const ds=[...new Set(S.sessions.map(s=>dayNo(s.ts)))].sort((a,b)=>a-b);let best=0,run=0;ds.forEach((d,i)=>{run=i&&d===ds[i-1]+1?run+1:1;if(run>best)best=run});return best}
-const examsGood=()=>S.sessions.filter(s=>s.mode==='exam'&&pct(s)>=85).length;
+function bestStreak(){return memoR('streak',bestStreakNow)}
+function bestStreakNow(){const ds=[...new Set(S.sessions.map(s=>dayNo(s.ts)))].sort((a,b)=>a-b);let best=0,run=0;ds.forEach((d,i)=>{run=i&&d===ds[i-1]+1?run+1:1;if(run>best)best=run});return best}
+const examsGood=()=>memoR('exams',()=>S.sessions.filter(s=>s.mode==='exam'&&pct(s)>=85).length);
 const masteredWords=()=>{const st=wordStats();return allWords().filter(w=>wordLevel(st[w])==='m').length};
-const NEEDVAL={words:masteredWords,caps:()=>geoMastered().length,teams:()=>nflInfo(nflSess()).teamsM.length,exam:examsGood,streak:bestStreak};
+/* mastery once proven on an official test stays proven for prizes: a later miss never locks one again */
+const everRight=(sub,game)=>memoR('ever:'+sub,()=>new Set(S.sessions.filter(s=>subjOf(s)===sub).flatMap(s=>(s.items||[]).filter(i=>i.ok&&i.w&&i.g===game).map(i=>i.w))).size);
+const NEEDVAL={words:()=>everRight('spell','test'),caps:()=>everRight('geo','gtest'),teams:()=>nflInfo(nflSess()).teamsM.length,exam:examsGood,streak:bestStreak};
 function needMet(it){if(it.xmas)return xmasHas(it.xmas);if(!it.need)return true;const [k,n]=it.need;return(NEEDVAL[k]?NEEDVAL[k]():subStars(k))>=n}
 function needText(it){
   if(it.xmas)return`Christmas prize: ${it.xmas} holiday stars by Dec 24`;
@@ -2912,8 +2922,8 @@ function starsFrom(list,subs){
   return Object.values(d).reduce((n,o)=>n+Math.min(DAYCAP,Object.keys(o.v).reduce((t,k)=>t+Math.min(o.v[k],capFor(k,o.ts)),0)),0);
 }
 const SCHOOL=['math','spell','es','geo'];
-const schoolStars=()=>starsFrom(S.sessions,SCHOOL);
-const totalStars=()=>starsFrom(S.sessions)+nflInfo(nflSess()).bonus;
+const schoolStars=()=>memoR('school',()=>starsFrom(S.sessions,SCHOOL));
+const totalStars=()=>memoR('allstars',()=>starsFrom(S.sessions)+nflInfo(nflSess()).bonus);
 /* stars for one finished session; Spanish pays the most, geography the least */
 /* a right answer is worth full credit on the first try with no hint; help (a hint or a second try) earns half */
 const HELP_CREDIT=0.5;
@@ -3166,6 +3176,10 @@ function logTab(){
 /* ---------- render + events ---------- */
 let lastView=null;
 function render(){
+  const outer=!RC;if(outer)RC=new Map();
+  try{renderNow()}finally{if(outer)RC=null}
+}
+function renderNow(){
   let h;
   if(S.learn&&RESULT_VIEWS.includes(S.view))h=learnedView();else switch(S.view){
     case'run':h=runView();break;
@@ -3987,7 +4001,7 @@ Object.assign(WALLC,{lime:'#DCEFA6',lavender:'#D9CCF2',coral:'#F9C6B8',navy:'#2D
    Every new prize is won through school subjects only (math, spelling, Spanish, geography). Football stars do not count.
    Prizes are ranked from easy to hard; the coolest ones come last and often need one subject, not just a pile of stars. */
 const bestSchoolStreak=()=>{const ds=[...new Set(S.sessions.filter(s=>subjOf(s)!=='nfl').map(s=>dayNo(s.ts)))].sort((a,b)=>a-b);let best=0,run=0;ds.forEach((d,i)=>{run=i&&d===ds[i-1]+1?run+1:1;if(run>best)best=run});return best};
-Object.assign(NEEDVAL,{school:schoolStars,esw:()=>esMastered().length,sstreak:bestSchoolStreak});
+Object.assign(NEEDVAL,{school:schoolStars,esw:()=>everRight('es','test'),sstreak:bestSchoolStreak});
 Object.assign(NEEDLAB,{es:'Spanish ',school:'school '});
 const _needText=needText;
 needText=function(it){
@@ -4667,7 +4681,7 @@ function mountRoom3d(){
   if(!card||!store.get('bl.room3d',true)||R3.fail){if(R3.inst){R3.inst.stop();if(R3.inst.canvas.parentNode)R3.inst.canvas.remove()}if(card)card.classList.remove('is3d');return}
   if(!R3.inst){
     if(R3.loading)return;R3.loading=true;
-    import('./room3d.js?v=r7-1').then(m=>{R3.inst=m.createRoom3D(card,{drag:drag3d});if(!R3.inst)R3.fail=true;R3.loading=false;render()}).catch(e=>{R3.fail=true;R3.loading=false;render()});
+    import('./room3d.js?v=r7-2').then(m=>{R3.inst=m.createRoom3D(card,{drag:drag3d});if(!R3.inst)R3.fail=true;R3.loading=false;render()}).catch(e=>{R3.fail=true;R3.loading=false;render()});
     return;
   }
   R3.inst.setHost(card);card.classList.add('is3d');card.appendChild(R3.inst.canvas);
@@ -4706,9 +4720,19 @@ async function loadFirestore(){
   if(window.__NODB||navigator.webdriver||/HeadlessChrome/i.test(navigator.userAgent))throw new Error('sync is off in test browsers');
   const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
   const [A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js')]);
-  const fs=F.getFirestore(A.initializeApp(FB_CONFIG)),sp=['fam',FAM];
+  const app=A.initializeApp(FB_CONFIG);
+  /* if the sign-in part cannot load, sync carries on as before */
+  let U=null,auth=null;
+  try{U=await import(B+'firebase-auth.js');auth=U.initializeAuth(app,{persistence:[U.indexedDBLocalPersistence,U.browserLocalPersistence]});
+    await new Promise(r=>{const off=U.onAuthStateChanged(auth,()=>{r();setTimeout(()=>off(),0)});setTimeout(r,4000)})}catch(e){auth=null}
+  const fs=F.getFirestore(app),sp=['fam',FAM],all=F.collection(fs,...sp,'sessions');
   return{
-    since:(ts,ok,err)=>F.onSnapshot(F.query(F.collection(fs,...sp,'sessions'),F.where('ts','>=',ts),F.orderBy('ts','desc'),F.limit(3000)),ok,err),
+    canSignIn:!!auth,
+    user:()=>auth&&auth.currentUser?auth.currentUser.email:'',
+    signIn:(email,pass)=>U.signInWithEmailAndPassword(auth,email,pass),
+    signOut:()=>U.signOut(auth),
+    fetchPage:(after,size)=>F.getDocsFromServer(F.query(all,F.orderBy('ts','desc'),...(after?[F.startAfter(after)]:[]),F.limit(size))).then(q=>q.docs),
+    since:(ts,ok,err)=>F.onSnapshot(F.query(all,F.where('ts','>=',ts),F.orderBy('ts','desc')),ok,err),
     save:s=>F.setDoc(F.doc(fs,...sp,'sessions',s.id),s),
     profile:(ok,err)=>F.onSnapshot(F.doc(fs,...sp,'profile','emmett'),ok,err),
     saveProfile:p=>F.setDoc(F.doc(fs,...sp,'profile','emmett'),p),
@@ -4740,32 +4764,53 @@ const IDB={
   setMeta(k,v){return this.tx('meta','readwrite',s=>{s.put(v,k)})}
 };
 let sessCache=new Map();
-const WEEK=7*86400000;
+const WEEK=7*86400000,PAGE=500;
+/* read every page of the history, newest first */
+async function pageAll(getPage,size){
+  const out=[];let after=null;
+  for(let n=0;n<400;n++){const docs=await getPage(after,size);out.push(...docs);if(docs.length<size)break;after=docs[docs.length-1]}
+  return out;
+}
+function takeDocs(docs){
+  const fresh=[];
+  docs.forEach(d=>{
+    const s=Object.assign({id:d.id},d.data());
+    /* a change that is still only on this device is not confirmed yet */
+    if(!(d.metadata&&d.metadata.hasPendingWrites)){confirmed.add(d.id);pending.delete(d.id)}
+    if(!sessCache.has(d.id))fresh.push(s);
+    sessCache.set(d.id,s);
+  });
+  dbSessions=[...sessCache.values()];
+  refreshSessions();saveLocalCopy();
+  if(fresh.length)IDB.put(fresh).catch(()=>{});
+}
+function syncFail(e){S.sync=e&&e.code==='permission-denied'?'signin':'local';render()}
 async function initDb(){
   if(!FAM){S.sync='unlinked';render();return}
   let cached=[];try{cached=(await Promise.race([IDB.all(),new Promise(r=>setTimeout(()=>r([]),2500))]))||[]}catch(e){}
   sessCache=new Map(cached.map(s=>[s.id,s]));
+  /* everything this device has saved is part of its history, even what the database has never seen */
+  store.get('bl.sessions',[]).forEach(s=>{if(!sessCache.has(s.id))sessCache.set(s.id,s)});
   if(sessCache.size){dbSessions=[...sessCache.values()];refreshSessions();if(S.view!=='run'&&S.view!=='sprun')render()}
   try{db=await loadFirestore()}catch(e){db=null}
   if(!db){S.sync='local';render();return}
   try{
     initProfileSync();
-    let lastFull=0;try{lastFull=(await Promise.race([IDB.getMeta('full'),new Promise(r=>setTimeout(()=>r(0),1500))]))||0}catch(e){}
+    let last=0;try{last=(await Promise.race([IDB.getMeta('fullDay'),new Promise(r=>setTimeout(()=>r(0),1500))]))||0}catch(e){}
+    /* once a day (and on a new device) the whole history is read, so late uploads from another home are never missed */
+    if(db.fetchPage&&(!sessCache.size||last!==dayNo(nowMs()))){
+      try{
+        takeDocs(await pageAll(db.fetchPage,PAGE));
+        uploadMissing(true);
+        IDB.setMeta('fullDay',dayNo(nowMs())).catch(()=>{});
+      }catch(e){if(e&&e.code==='permission-denied')return syncFail(e)/* otherwise: no connection, try again next visit */}
+    }
     const maxTs=[...sessCache.values()].reduce((m,s)=>Math.max(m,s.ts),0);
-    const full=!sessCache.size||nowMs()-lastFull>30*86400000;
-    db.since(full?0:Math.max(0,maxTs-WEEK),snap=>{
-      S.sync='live';const fresh=[];
-      snap.docs.forEach(d=>{const s=Object.assign({id:d.id},d.data());if(!sessCache.has(d.id))fresh.push(s);sessCache.set(d.id,s)});
-      dbSessions=[...sessCache.values()];
-      dbSessions.forEach(s=>pending.delete(s.id));
-      refreshSessions();saveLocalCopy();
-      if(fresh.length)IDB.put(fresh).catch(()=>{});
-      if(full&&snap.docs.length)IDB.setMeta('full',nowMs()).catch(()=>{});
-      store.get('bl.sessions',[]).filter(s=>pending.has(s.id)&&!sessCache.has(s.id)).forEach(pushSession);
-      migrateOld();
+    db.since(Math.max(0,maxTs-WEEK),snap=>{
+      S.sync='live';takeDocs(snap.docs);uploadMissing(false);migrateOld();
       if(S.view!=='run'&&S.view!=='sprun')render();
-    },()=>{S.sync='local';render()});
-  }catch(e){S.sync='local';render()}
+    },syncFail);
+  }catch(e){syncFail(e)}
 }
 /* one time: bring the sessions and profile from the old, open location into the private space */
 let famProfileResolve=null;
@@ -4816,15 +4861,17 @@ function mergeProfile(p){
   const prt=p.rt||{},legacy=p.updated||0,mine0=store.get('bl.profileTs',0),rt=Object.assign({},store.get('bl.rt',{}));
   const theirs=k=>prt[k]!==undefined?prt[k]:legacy,mine=k=>rt[k]!==undefined?rt[k]:mine0;
   const a=getAv(),pa=p.avatar||{},pr=pa.room||{};let ch=false;
-  AV_KEYS.forEach(k=>{if(pa[k]!==undefined&&theirs('a.'+k)>mine('a.'+k)){a[k]=pa[k];rt['a.'+k]=theirs('a.'+k);ch=true}});
+  /* newer wins; two changes made in the same instant are settled the same way on every device */
+  const wins=(k,pv,mv)=>mv===undefined||theirs(k)>mine(k)||(theirs(k)===mine(k)&&JSON.stringify(pv)>JSON.stringify(mv));
+  AV_KEYS.forEach(k=>{if(pa[k]!==undefined&&wins('a.'+k,pa[k],a[k])){a[k]=pa[k];rt['a.'+k]=theirs('a.'+k);ch=true}});
   if(pr.put&&typeof pr.put==='object'){const put=Object.assign({},a.room.put||{}),ts=v=>Number(String(v).split('|')[5])||0;let moved=false;
-    Object.keys(pr.put).forEach(k=>{if(put[k]===undefined||ts(pr.put[k])>ts(put[k])){put[k]=pr.put[k];moved=true}});if(moved){a.room.put=put;ch=true}}
+    Object.keys(pr.put).forEach(k=>{if(put[k]===undefined||ts(pr.put[k])>ts(put[k])||(ts(pr.put[k])===ts(put[k])&&String(pr.put[k])>String(put[k]))){put[k]=pr.put[k];moved=true}});if(moved){a.room.put=put;ch=true}}
   if(Array.isArray(pr.gifts)){const g=[...new Set([...(a.room.gifts||[]),...pr.gifts])];if(g.length!==(a.room.gifts||[]).length){a.room.gifts=g;ch=true}}
-  Object.keys(pr).forEach(k=>{if(k==='critters'||k==='put'||k==='gifts'||pr[k]===undefined)return;if(theirs('r.'+k)>mine('r.'+k)){a.room[k]=pr[k];rt['r.'+k]=theirs('r.'+k);ch=true}});
+  Object.keys(pr).forEach(k=>{if(k==='critters'||k==='put'||k==='gifts'||pr[k]===undefined)return;if(wins('r.'+k,pr[k],a.room[k])){a.room[k]=pr[k];rt['r.'+k]=theirs('r.'+k);ch=true}});
   const cr=[...new Set([...a.room.critters,...(Array.isArray(pr.critters)?pr.critters:[])])];
   if(cr.length!==a.room.critters.length){a.room.critters=cr;ch=true}
-  if(Array.isArray(p.topics)&&p.topics.length&&theirs('topics')>mine('topics')){S.topics=p.topics;store.set('bl.topics',p.topics);rt.topics=theirs('topics');ch=true}
-  if(p.splist&&theirs('splist')>mine('splist')){S.splist=p.splist;store.set('bl.splist',p.splist);rt.splist=theirs('splist');ch=true}
+  if(Array.isArray(p.topics)&&p.topics.length&&JSON.stringify(p.topics)!==JSON.stringify(S.topics)&&wins('topics',p.topics,S.topics)){S.topics=p.topics;store.set('bl.topics',p.topics);rt.topics=theirs('topics');ch=true}
+  if(p.splist&&p.splist!==String(S.splist)&&wins('splist',p.splist,String(S.splist))){S.splist=p.splist;store.set('bl.splist',p.splist);rt.splist=theirs('splist');ch=true}
   const del=[...new Set([...store.get('bl.del',[]),...(Array.isArray(p.del)?p.del:[])])];
   const own=customLists(),other=Array.isArray(p.lists)?p.lists:[];
   const lists=[...own,...other.filter(l=>!own.some(m=>m.id===l.id))].filter(l=>!del.includes(l.id));
@@ -4833,11 +4880,16 @@ function mergeProfile(p){
   if(kicks!==store.get('bl.kicks',0)){store.set('bl.kicks',kicks);ch=true}
   const by=[...new Set([...store.get('bl.by',[]),...(Array.isArray(p.by)?p.by:[])])];
   if(by.length!==store.get('bl.by',[]).length){store.set('bl.by',by);ch=true}
-  if(p.birth&&!birthYear()){store.set('bl.birth',p.birth);ch=true}
+  if(p.birth&&(!birthYear()||p.birth<birthYear())){store.set('bl.birth',p.birth);ch=true}
+  /* both homes keep the later change time of everything, so neither keeps sending its own back */
+  Object.keys(prt).forEach(k=>{const t=Math.max(mine(k),prt[k]);if(rt[k]!==t){rt[k]=t;ch=true}});
   if(ch){store.set('bl.avatar',a);store.set('bl.rt',rt);store.set('bl.snap',flatProfile())}
   return ch;
 }
-const normP=d=>JSON.stringify(d,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,x)=>(o[x]=v[x],o),{}):v);
+/* two profiles are the same when they hold the same things, whatever order each device keeps its lists in */
+const SET_KEYS={critters:1,gifts:1,by:1,del:1};
+const normP=d=>JSON.stringify(d,(k,v)=>Array.isArray(v)?(SET_KEYS[k]?v.slice().sort():k==='lists'?v.slice().sort((a,b)=>String(a.id).localeCompare(String(b.id))):v)
+  :v&&typeof v==='object'?Object.keys(v).sort().reduce((o,x)=>(o[x]=v[x],o),{}):v);
 function initProfileSync(){
   if(!db.profile)return;
   db.profile(snap=>{
@@ -4847,12 +4899,25 @@ function initProfileSync(){
     if(ch&&PROFILE_SAFE.includes(S.view))render();
     const ours=profileData(),sameAsCloud=normP(Object.assign({},ours,{updated:0}))===normP(Object.assign({},p,{updated:0}));
     if(!sameAsCloud)pushProfile();
-  },()=>{});
+  },e=>{if(e&&e.code==='permission-denied')syncFail(e)});
 }
 const PROFILE_SAFE=['home','math','spell','lesson','fb','closet','room','geo','gstudy','flfacts'];
+/* a session leaves the upload queue only when the database confirms it */
+const confirmed=new Set(),inflight=new Set(),TOO_OLD=89*86400000;
 function pushSession(s){
-  if(!db)return;
-  db.save(s).then(()=>{pending.delete(s.id);saveLocalCopy()}).catch(()=>{S.sync='local';render()});
+  if(!db||inflight.has(s.id)||nowMs()-s.ts>TOO_OLD)return;/* the database takes nothing older than 90 days */
+  inflight.add(s.id);
+  db.save(s).then(()=>{inflight.delete(s.id);confirmed.add(s.id);pending.delete(s.id);saveLocalCopy()})
+    .catch(e=>{inflight.delete(s.id);if(!(e&&e.code==='permission-denied')){S.sync='local';render()}});
+}
+/* send what the database does not have. `complete`: the whole database history has just been read */
+function uploadMissing(complete){
+  const mine=new Map(sessCache);store.get('bl.sessions',[]).forEach(s=>{if(!mine.has(s.id))mine.set(s.id,s)});
+  mine.forEach((s,id)=>{
+    if(confirmed.has(id)||s.home==='TEST'||!(pending.has(id)||complete))return;
+    pending.add(id);pushSession(s);
+  });
+  saveLocalCopy();
 }
 
 /* ----- touchdown kicks: kicks waiting = touchdowns earned minus kicks taken. Both come from synced data, so every home agrees. ----- */
@@ -4880,6 +4945,27 @@ function csvItems(){
 function download(name,text){
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){}
 }
+const SIGN_ERR={'auth/invalid-credential':'That email or password is not right.','auth/wrong-password':'That email or password is not right.','auth/user-not-found':'That email or password is not right.','auth/invalid-email':'That is not an email address.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/operation-not-allowed':'Email sign-in is not switched on in Firebase yet.','auth/network-request-failed':'No connection. Try again when online.'};
+function signCard(){
+  if(!FAM)return'';
+  const who=db&&db.user?db.user():'',ready=db&&db.canSignIn;
+  return`<section class="card" id="signcard"><h3>Family sign-in</h3>
+  ${S.sync==='signin'?'<div class="fb try">This device has to sign in before it can sync. Practice is still saved here and will be sent after you sign in.</div>':''}
+  ${who?`<p class="mute">Signed in as <b>${esc(who)}</b>. This device stays signed in.</p><div class="row"><button class="btn quiet" data-act="famout">Sign out</button></div>`
+  :ready?`<p class="mute">Sign in once on each phone, iPad and computer with the family account. The password is not saved in the page or in the code.</p>
+  <label class="row">Email <input class="txt" id="signEmail" type="email" autocomplete="username" style="flex:1;min-width:200px"></label>
+  <label class="row">Password <input class="txt" id="signPass" type="password" autocomplete="current-password" style="flex:1;min-width:200px"></label>
+  <div class="row"><button class="btn" data-act="famsign">Sign in</button></div>`
+  :'<p class="mute">Sign-in is available when this device is online.</p>'}
+  ${S.signMsg?`<p class="mute" role="status">${esc(S.signMsg)}</p>`:''}</section>`;
+}
+async function signIn(){
+  const v=id=>((document.getElementById(id)||{}).value||''),email=v('signEmail').trim(),pass=v('signPass');
+  if(!db||!db.signIn||!email||!pass){S.signMsg='Enter the email and the password.';render();return}
+  S.signMsg='Signing in...';render();
+  try{await db.signIn(email,pass);S.signMsg='Signed in.';render();setTimeout(()=>location.reload(),600)}
+  catch(e){S.signMsg=SIGN_ERR[e&&e.code]||'Sign-in did not work. Check the connection and try again.';render()}
+}
 function familyCard(){
   return`<section class="card" id="famcard"><h3>Family link and your data</h3>
   <p class="mute">${FAM?'This device is linked to your private family space. Open the family link once on every phone, iPad and computer so all homes share the same stars, room and history.':'This device is not linked yet, so nothing is saved to the cloud. Open your family link on this device once. Practice is still saved on this device.'}</p>
@@ -4891,7 +4977,7 @@ function familyCard(){
   <p class="mute">The birth year is only kept in your private space, so the birthday card can say his age. It is not in the public code.</p></section>`;
 }
 DECOR.push(function(){
-  if(S.view==='parent'&&S.unlocked&&S.tab==='settings'&&!document.getElementById('famcard')){const t=document.querySelector('.tabbar');if(t)t.insertAdjacentHTML('beforebegin',familyCard())}
+  if(S.view==='parent'&&S.unlocked&&S.tab==='settings'&&!document.getElementById('famcard')){const t=document.querySelector('.tabbar');if(t)t.insertAdjacentHTML('beforebegin',signCard()+familyCard())}
 });
 
 /* ================= Round 6, part D: "What you learned" after every session ================= */
@@ -5058,6 +5144,8 @@ function r6act(a,v,d){
     case'famlink':{const v=(document.getElementById('linkIn')||{value:''}).value,k=/k=([A-Za-z0-9]{12,48})/.exec(v)||/^\s*([A-Za-z0-9]{12,48})\s*$/.exec(v),b=/b=(\d{4})/.exec(v);
       if(k){store.set('bl.fam',k[1]);if(b)store.set('bl.birth',Number(b[1]));location.reload()}else{S.famMsg='That does not look like the family link. Paste the whole link.';render()}return true}
     case'famshow':S.famShow=!S.famShow;render();return true;
+    case'famsign':signIn();return true;
+    case'famout':if(db&&db.signOut)db.signOut().then(()=>location.reload()).catch(()=>{});return true;
     case'famcopy':try{navigator.clipboard.writeText(famUrl()).then(()=>{S.famMsg='Copied.';render()}).catch(()=>{S.famShow=true;S.famMsg='Copy it from here.';render()})}catch(e){S.famShow=true;render()}return true;
     case'csv':download(v==='sessions'?'brain-lab-sessions.csv':'brain-lab-answers.csv',v==='sessions'?csvSessions():csvItems());return true;
     case'setbirth':{const y=(document.getElementById('birthY')||{value:''}).value.trim();if(/^(19|20)\d{2}$/.test(y)){store.set('bl.birth',Number(y));touchProfile();S.famMsg='Saved.'}else S.famMsg='Enter a 4-digit year.';render();return true}
@@ -5069,13 +5157,17 @@ function r6act(a,v,d){
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 </script>
-<script src="catalog.js?v=r7-1"></script>
-<script src="usmap.js?v=r7-1"></script>
-<script src="world.js?v=r7-1"></script>
+<script src="catalog.js?v=r7-2"></script>
+<script src="usmap.js?v=r7-2"></script>
+<script src="world.js?v=r7-2"></script>
 <script>
-DECOR.push(revealDecor);
-worldPointers();
-render();
-initDb();
+if(typeof worldPointers!=='function'||typeof CAT==='undefined'||typeof usMap!=='function'){
+  document.getElementById('app').innerHTML='<section class="card" style="margin:24px"><h2>One more step</h2><p>Part of the lab did not load. Connect to the internet, then reload this page. Your practice is saved.</p></section>';
+}else{
+  DECOR.push(revealDecor);
+  worldPointers();
+  render();
+  initDb();
+}
 </script>
 </body></html>

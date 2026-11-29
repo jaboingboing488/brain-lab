@@ -187,3 +187,11 @@ This file is public, so it holds no last names, school, teacher, grades or perso
 | Each room's things stay put: nothing leaves or joins a room unless chosen | Built, sandbox-checked |
 | Real U.S. map colored by progress; tap a state for its name and capital | Built, sandbox-checked |
 
+## Reliability and safety (November 28, 2026)
+
+| Request | Status |
+|---|---|
+| Fix offline start, saved practice, kept prizes and two-device writing, each with a permanent test | Built, sandbox-checked |
+| Backups, a daily health check and sign-in | Built and tested with a stand-in database; sign-in waits for the owner to switch it on |
+| Faster screens and no history limit | Built, sandbox-checked |
+

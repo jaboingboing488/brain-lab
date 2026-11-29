@@ -13,7 +13,19 @@ const dec=v=>{if('integerValue' in v)return +v.integerValue;if('doubleValue' in 
   if('arrayValue' in v)return(v.arrayValue.values||[]).map(dec);if('mapValue' in v){const o={};for(const k in(v.mapValue.fields||{}))o[k]=dec(v.mapValue.fields[k]);return o}return null};
 const base=key=>`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`+(key==='legacy'?'':`/fam/${key}`);
 /* curl is used instead of fetch because it follows the proxy settings of sandboxes and servers */
-const curl=(args)=>require('child_process').execFileSync('curl',['-sS','--fail',...args],{maxBuffer:100*1024*1024}).toString();
+const run=(args,input)=>require('child_process').execFileSync('curl',['-sS','--fail',...args],{input,maxBuffer:100*1024*1024}).toString();
+/* sign in with the family account when one is configured (needed once the locked database rules are published) */
+let AUTH=null;
+function auth(){
+  if(AUTH)return AUTH;
+  const e=process.env,ref=['-H','referer: https://jaboingboing488.github.io/brain-lab/'];AUTH=ref;
+  if(e.FAMILY_EMAIL&&e.FAMILY_PASSWORD){
+    const r=JSON.parse(run([...ref,'-H','content-type: application/json','-d','@-','https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyD6D8wWi_da8IdeQ7FVxvdoNC0n5Ezm3wQ'],JSON.stringify({email:e.FAMILY_EMAIL,password:e.FAMILY_PASSWORD,returnSecureToken:true})));
+    AUTH=[...ref,'-H','authorization: Bearer '+r.idToken];
+  }
+  return AUTH;
+}
+const curl=(args)=>run([...auth(),...args]);
 function fetchAll(key){
   const url=base(key)+':runQuery',out=[];let before=null;
   for(;;){

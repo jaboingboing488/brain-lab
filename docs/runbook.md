@@ -22,6 +22,23 @@
 ## Monitor (every 30 days)
 Page loads and says Synced; Firebase use is inside the free limits; the weekly email arrived; the GitHub checks are green.
 
+## Backup and restore
+The private data repository makes a full copy every night and stops, keeping the good copy, if sessions go missing. To restore, download its `backups` folder and run `node tools/restore.js <family key> <folder>`. That only reports; add `--apply` to add missing sessions, and `--profile --apply` to put back the look, rooms and lists. Writing to the live database needs the owner's yes.
+
+## Health check
+Once a day: the published site must match the repository (this repo) and the backup and weekly report must be fresh (data repository). GitHub e-mails the owner when either fails. After a release, a failure that clears on the next run was only publishing delay.
+
+## Turn on family sign-in (once, in this order)
+Skipping a step stops syncing on that device or job until it is done. Practice is kept on the device meanwhile.
+1. Firebase console > Authentication: enable **Email/Password**. Add one family user with a long password. Copy its **User UID**.
+2. If sign-in reports a blocked request, allow **Identity Toolkit API** and **Token Service API** on the web API key (Google Cloud console > Credentials).
+3. On every device: Parent area > Settings > **Family sign-in**.
+4. In the data repository, add the secrets `FAMILY_EMAIL` and `FAMILY_PASSWORD`, then run both jobs by hand and see them pass.
+5. `python tools/make-signin-rules.py <User UID>`. Paste the file it names into Firestore > Rules. Try a read in the Rules Playground, then **Publish**.
+6. Check that every device says **Synced**, and run both jobs again.
+
+To turn it off, publish the open rules (`firestore.rules` with the family key) again. Nothing else needs to change.
+
 ## Calendar
 | Date | What happens by itself | What the owner does |
 |---|---|---|
