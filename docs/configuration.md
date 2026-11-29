@@ -12,7 +12,7 @@
 | `sw.js` | Offline cache. Its cache name carries the version tag | every file it lists |
 | `manifest.webmanifest`, icons | Installable app | |
 | `firestore.rules` | Database rules, with a placeholder for the family secret | published by hand |
-| `firestore.signin.rules` | The locked rules that also require the family account. Not yet published | Firebase Authentication |
+| `firestore.signin.rules` | The locked rules that also require a listed family account. Not yet published | Firebase Authentication |
 | `tools/firestore.js`, `backup.js`, `restore.js`, `health.js` | Backup, restore and health check. The private data repository runs its own copies | Node, curl |
 | `tools/make-signin-rules.py` | Fills in the locked rules outside the repository | Python |
 | `.github/workflows/health.yml` | Daily check that the published site matches the repository | GitHub Actions |

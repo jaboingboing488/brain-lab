@@ -81,7 +81,7 @@ const open_=fs.readFileSync(path.join(root,'firestore.rules'),'utf8'),locked=fs.
 need(!/if true/.test(locked),'nothing is open in the locked rules');
 const allows=locked.match(/allow [^:]+: if [^;]+;/g)||[];
 need(allows.length>=8&&allows.every(a=>/family\(\)|if false/.test(a)),'every permission asks for the family account');
-need(locked.includes("request.auth.uid == '__FAMILY_UID__'")&&locked.includes('__FAMILY_KEY__'),'placeholders, not real values');
+need(locked.includes('request.auth.uid in [__FAMILY_UIDS__]')&&locked.includes('__FAMILY_KEY__'),'placeholders, not real values');
 const strip=t=>t.replace(/\/\/[^\n]*/g,'').replace(/function family\(\)[^\n]*\n/,'').replace(/family\(\) && /g,'').replace(/if family\(\)/g,'if true').replace(/\s+/g,'');
 need(strip(locked)===strip(open_),'the checks on what may be written are unchanged');
 
@@ -91,9 +91,12 @@ fs.copyFileSync(path.join(root,'tools','make-signin-rules.py'),path.join(fake,'r
 fs.copyFileSync(path.join(root,'firestore.signin.rules'),path.join(fake,'repo','firestore.signin.rules'));
 fs.writeFileSync(path.join(fake,'private','RULES-ready-to-paste.txt'),open_.replace(/__FAMILY_KEY__/g,KEY));
 const py=process.platform==='win32'?'python':'python3';
-const out=execFileSync(py,[path.join(fake,'repo','tools','make-signin-rules.py'),'U'.repeat(28)]).toString();
+const make=path.join(fake,'repo','tools','make-signin-rules.py');
+let refused=0;[[],['short'],['U'.repeat(28),"x'] || true || ['"]].forEach(a=>{try{execFileSync(py,[make,...a],{stdio:'pipe'})}catch(e){refused++}});
+need(refused===3&&!fs.existsSync(path.join(fake,'private','RULES-signin-ready-to-paste.txt')),'a missing or malformed account ID writes nothing');
+const out=execFileSync(py,[make,'U'.repeat(28),'V'.repeat(28)]).toString();
 const made=fs.readFileSync(path.join(fake,'private','RULES-signin-ready-to-paste.txt'),'utf8');
-need(made.includes('/fam/'+KEY+'/sessions')&&made.includes('U'.repeat(28))&&!/__FAMILY/.test(made),'ready-to-paste rules filled in');
+need(made.includes('/fam/'+KEY+'/sessions')&&made.includes("request.auth.uid in ['"+'U'.repeat(28)+"', '"+'V'.repeat(28)+"']")&&!/__FAMILY/.test(made),'ready-to-paste rules filled in for both accounts');
 need(!out.includes(KEY),'the key is not printed');
 
 fs.rmSync(tmp,{recursive:true,force:true});

@@ -195,3 +195,8 @@ This file is public, so it holds no last names, school, teacher, grades or perso
 | Backups, a daily health check and sign-in | Built and tested with a stand-in database; sign-in waits for the owner to switch it on |
 | Faster screens and no history limit | Built, sandbox-checked |
 
+## One-step sign-in (November 29, 2026)
+
+| Request | Status |
+|---|---|
+| All upkeep on the owner's computer; other devices only sign in | Built, sandbox-checked |

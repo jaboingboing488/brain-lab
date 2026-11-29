@@ -44,12 +44,12 @@ service cloud.firestore {
         && (!('birth' in d) || (d.birth is int && d.birth > 1990 && d.birth < 2100));
     }
 
-    // Only the one family account may read or write. Anyone may be able to create an account, so the
+    // Only the listed family accounts may read or write. Anyone may be able to create an account, so the
     // account's user ID is checked, not just that someone is signed in.
-    function family() { return request.auth != null && request.auth.uid == '__FAMILY_UID__'; }
+    function family() { return request.auth != null && request.auth.uid in [__FAMILY_UIDS__]; }
 
-    // The family space: the long secret in the path AND the family account.
-    // (Neither the key nor the account ID is stored in this public file. See docs/runbook.md.)
+    // The family space: the long secret in the path AND a family account.
+    // (Neither the key nor any account ID is stored in this public file. See docs/runbook.md.)
     match /fam/__FAMILY_KEY__/sessions/{id} {
       allow read: if family();
       allow create: if family() && valid(request.resource.data, id);

@@ -30,14 +30,14 @@ Once a day: the published site must match the repository (this repo) and the bac
 
 ## Turn on family sign-in (once, in this order)
 Skipping a step stops syncing on that device or job until it is done. Practice is kept on the device meanwhile.
-1. Firebase console > Authentication: enable **Email/Password**. Add one family user with a long password. Copy its **User UID**.
-2. If sign-in reports a blocked request, allow **Identity Toolkit API** and **Token Service API** on the web API key (Google Cloud console > Credentials).
-3. On every device: Parent area > Settings > **Family sign-in**.
-4. In the data repository, add the secrets `FAMILY_EMAIL` and `FAMILY_PASSWORD`, then run both jobs by hand and see them pass.
-5. `python tools/make-signin-rules.py <User UID>`. Paste the file it names into Firestore > Rules. Try a read in the Rules Playground, then **Publish**.
+1. Firebase console > Authentication: enable **Email/Password**. Add a user for each adult who needs access, each with a long password used nowhere else. Copy each **User UID**.
+2. Google Cloud console > Credentials > the web API key. Under allowed websites, include `https://jaboingboing488.github.io` (the page sends no referrer, so only the bare address is checked) and `https://jaboingboing488.github.io/*` (the data jobs). For password reset links, also `https://brain-lab-b0e8c.firebaseapp.com/*`. If APIs are restricted, allow **Identity Toolkit API** and **Token Service API**.
+3. On every device: type the email and password in the **Grown-ups: sign in once** box on the home screen (or Parent area > Settings). Nothing else is done on that device.
+4. In the data repository, use **New repository secret** to add `FAMILY_EMAIL` and `FAMILY_PASSWORD` (leave `FAMILY_KEY` as it is), then run both jobs by hand and see them pass.
+5. `python tools/make-signin-rules.py <User UID> [<User UID> ...]`, naming every account that should have access. Paste the file it names into Firestore > Rules. Try a read in the Rules Playground, then **Publish**.
 6. Check that every device says **Synced**, and run both jobs again.
 
-To turn it off, publish the open rules (`firestore.rules` with the family key) again. Nothing else needs to change.
+To remove one adult's access, run step 5 again without that UID and publish. To turn sign-in off, publish the open rules (`firestore.rules` with the family key) again. Nothing else needs to change.
 
 ## Calendar
 | Date | What happens by itself | What the owner does |

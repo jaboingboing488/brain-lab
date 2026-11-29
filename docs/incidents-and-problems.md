@@ -7,6 +7,7 @@
 | INC-001 | 2026-10-18 | A test page overwrote the saved look, room and spelling list. Practice history was not affected | A test ran with the live database connected | Tests now switch the database off and the page refuses to sync in automated browsers; a check proves it | Cause fixed. Whether the saved look was restored is not recorded |
 | INC-002 | 2026-10-17 | A few test sessions were written to the live history | Local test runs reached the database | Same as INC-001 | Cause fixed. Removal of the sessions is not recorded |
 | INC-003 | 2026-11-12 to 13 | New 3D changes did not show; the old room appeared | The offline cache served the old script | A version tag on every script, and a check that the tags match | Resolved |
+| INC-004 | 2026-11-29 | The first scheduled nightly backup failed. No data was lost or changed | A stored setting the job needs had been changed after its last good run | Setting restored; backup and weekly report run by hand and passed | Resolved |
 
 ## Known problems
 
@@ -26,4 +27,5 @@
 | PRB-012 | The closet is slow with a long history; the 3D room slowly uses more graphics memory | Medium | Reload the page | Fixed in r7-2 |
 | PRB-013 | A session deleted in the database console can come back from a device that still holds it | Low | Clear that device's saved data, or mark the session place TEST before deleting | none planned |
 | PRB-014 | The whole history is read once a day on each device; very long histories use more of the free daily reads | Low, years away | none needed | Review if sessions pass 10,000 |
-| PRB-015 | The locked database rules have not been run in a rules simulator | Sync could stop if published wrongly | Publish only after the runbook steps; roll back by publishing `firestore.rules` | Check in the console's Rules Playground first |
+| PRB-015 | The locked database rules had not been run in a rules simulator | Sync could stop if published wrongly | Publish only after the runbook steps; roll back by publishing `firestore.rules` | Tested 2026-11-29 in the local Firebase emulator with made-up records: 34 cases for the locked rules and 5 for the rollback rules passed |
+| PRB-016 | Family sign-in fails with a general error: the page sends no referrer, and the web key's allowed websites did not include the bare site address | Nobody can sign in | Sync still works without sign-in | Fixed 2026-11-29: address added to the key; the owner signed in. The app shows the error code from r7-3 |
