@@ -1,0 +1,13 @@
+const R=window.RESULT;R.fail=[];const need=(ok,m)=>{if(!ok)R.fail.push(m)};
+S.home='iPad';store.set('bl.home','iPad');store.set('bl.room3d',false);S.arrange=true;S.view='room';render();
+const svg=()=>document.querySelector('.roomcard svg.roomsvg');
+const pt=(vx,vy)=>{const r=svg().getBoundingClientRect();return{clientX:r.left+vx/780*r.width,clientY:r.top+vy/330*r.height}};
+const ev=(t,el,p)=>el.dispatchEvent(new PointerEvent(t,Object.assign({bubbles:true,cancelable:true,button:0,pointerId:1,isPrimary:true},p)));
+const drag=(key,to)=>{const g=svg().querySelector('[data-obj="'+key+'"]'),b=g.getBoundingClientRect(),from={clientX:b.left+b.width/2,clientY:b.top+b.height/2},end=pt(to[0],to[1]);
+  ev('pointerdown',g.querySelector('g *')||g,from);ev('pointermove',document,{clientX:(from.clientX+end.clientX)/2,clientY:(from.clientY+end.clientY)/2});ev('pointermove',document,end);ev('pointerup',document,end)};
+drag('me',[350,180]);let L=layout();need(L.me.on==='f:bed','dragged onto the bed: '+JSON.stringify(L.me));
+need(poseOf(L)==='lie','lying down');
+drag('me',[600,300]);L=layout();need(L.me.on===''&&L.me.y===0&&L.me.x>.5,'dragged back to the floor: '+JSON.stringify(L.me));
+const before=layout()['f:closet'].x;drag('f:closet',[300,290]);L=layout();need(L['f:closet'].x>before+1,'closet moved: '+L['f:closet'].x);
+drag('lamp:basic',[540,160]);L=layout();need(L['lamp:basic'].on==='f:dresser'&&Math.abs(L['lamp:basic'].y-.7)<.01,'lamp onto the dresser: '+JSON.stringify(L['lamp:basic']));
+S.arrange=false;render();const saved=JSON.stringify(layout().me);drag('me',[200,300]);need(JSON.stringify(layout().me)===saved,'nothing moves unless Move things is on');

@@ -42,3 +42,11 @@ const avg=l=>{let s=0;for(let i=0;i<40;i++)s+=qDifficulty(makeQL('divrem','type'
 R.diff={l1:avg(1),l2:avg(2),l3:avg(3)};
 if(lv3!==3||lv1!==1||R.levels.none!==2)R.fail.push('levels');
 if(!(R.diff.l1<R.diff.l2&&R.diff.l2<R.diff.l3))R.fail.push('difficulty order');
+
+// star formulas (n = right answers) and daily limits
+const F=[['math','play',10,0,24],['math','test',20,0,66],['spell','play',10,0,24],['spell','test',20,0,66],['es','play',10,0,36],['es','test',20,0,90],['geo','play',10,0,13],['geo','play',10,1,18],['geo','test',20,1,28]];
+R.formulas=F.map(([s,k,n,p,w])=>[s,k,sessStars(s,k,n,!!p),w]);
+if(R.formulas.some(x=>x[2]!==x[3]))R.fail.push('formulas '+JSON.stringify(R.formulas));
+const esDay=d=>starsFrom([1,2,3].map(i=>({ts:Date.parse(d+'T12:00:00-05:00')+i,mode:'es',stars:90,items:[{t:'es'}]})),['es']);
+R.caps={oldThu:esDay('2026-11-19'),newThu:esDay('2026-12-03'),other:esDay('2026-12-02')};
+if(R.caps.oldThu!==220||R.caps.newThu!==150||R.caps.other!==150)R.fail.push('caps '+JSON.stringify(R.caps));

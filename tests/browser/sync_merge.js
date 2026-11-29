@@ -17,7 +17,7 @@ R.famLoaded=!!FAM;
 // ----- merge rules -----
 store.set('bl.avatar',{skin:4,room:{wall:'sky',sheets:'black'}});store.set('bl.rt',{'r.wall':2000,'r.sheets':2000,'a.skin':2000});store.set('bl.profileTs',2000);
 store.set('bl.snap',flatProfile());
-const remote={avatar:{skin:1,hair:3,room:{wall:'sand',sheets:'gold',critters:['trex']}},topics:['num'],splist:'ie',lists:[{id:'c1',name:'A',words:['aaa','bbb','ccc']}],updated:3000,rt:{'r.wall':3000,'r.sheets':1000,'a.skin':1500,'a.hair':2500,topics:2500,splist:100},kicks:2,by:[2026],del:[],birth:2015};
+const remote={avatar:{skin:1,hair:3,room:{wall:'sand',sheets:'gold',critters:['trex']}},topics:['num'],splist:'ie',lists:[{id:'c1',name:'A',words:['aaa','bbb','ccc']}],updated:3000,rt:{'r.wall':3000,'r.sheets':1000,'a.skin':1500,'a.hair':2500,topics:2500,splist:100},kicks:2,by:[2026],del:[],birth:2000};
 const ch=mergeProfile(remote);const a=getAv();
 R.merged={ch,wall:a.room.wall,sheets:a.room.sheets,skin:a.skin,hair:a.hair,critters:a.room.critters,topics:S.topics,splist:S.splist,lists:customLists().length,kicks:store.get('bl.kicks',0),by:store.get('bl.by',[])};
 if(a.room.wall!=='sand')R.fail.push('remote newer wall should win');

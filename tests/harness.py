@@ -30,13 +30,13 @@ post = ('<script>setTimeout(async function(){try{window.RESULT={};' + test +
         '(window.parent!==window?window.parent:window).document.body.setAttribute("data-zzres",JSON.stringify({r:window.RESULT,err:window.__ERR}))},%d)</script>' % a.wait)
 i = html.index('<script>')
 html = html[:i] + '<script>' + ''.join(pre) + '</script>' + html[i:]
-html = html.replace('</head>', '<script type="module">import("./room3d.js?v=r6-6").then(m=>{window.__r3m=m}).catch(e=>{window.__r3err=String(e)})</script></head>', 1)  # warm the 3D module during page load (virtual time cannot wait for late imports)
+html = html.replace('</head>', '<script type="module">import("./room3d.js?v=r7-1").then(m=>{window.__r3m=m}).catch(e=>{window.__r3err=String(e)})</script></head>', 1)  # warm the 3D module during page load (virtual time cannot wait for late imports)
 j = html.rindex('</body>')
 html = html[:j] + post + html[j:]
 d = tempfile.mkdtemp(prefix='blt')
 f = os.path.join(d, 't.html'); open(f, 'w', encoding='utf-8').write(html)
 _src = os.path.dirname(os.path.abspath(a.html))  # the 3D room loads these files next to the page
-for _n in ('room3d.js', 'vendor'):
+for _n in ('room3d.js', 'catalog.js', 'usmap.js', 'world.js', 'vendor'):
     _p = os.path.join(_src, _n)
     if os.path.isdir(_p): shutil.copytree(_p, os.path.join(d, _n))
     elif os.path.exists(_p): shutil.copy(_p, d)

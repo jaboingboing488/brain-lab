@@ -15,7 +15,7 @@ This file is public, so it holds no last names, school, teacher, grades or perso
 |---|---|
 | Free hosting (GitHub Pages) and free sync (Firebase Firestore, Spark plan) | Built, live |
 | Progress syncs between Dad's home, Mom's home and the iPad, with a local copy if sync fails | Built; sync pill checked on the live site earlier |
-| Separate from Laila's Lab (own repo, own Firebase project, no links) | Built |
+| Separate from any other site (own repo, own Firebase project, no links) | Built |
 | Named "Brain Lab" (not "Math Lab"), display name "Emmett" | Built |
 | No-password entry, parent PIN stored only on the device | Built |
 | Public repo with no identifying information | Built |
@@ -132,7 +132,7 @@ This file is public, so it holds no last names, school, teacher, grades or perso
 | Bookshelf, decor shelf and large poster in the room | Built, each with a starter and prizes |
 | More advanced graphics for room and avatar | Built: shaded skin, brows, eyelids, hair shine, room depth; not every old item was redrawn |
 | Touchdown kick: field goal or two-point conversion, question from any subject, a Jurassic dinosaur or Pokemon prize on his shelves | Built: 21 creatures; checked by running kicks in a test copy |
-| Birthday December 17, 2015 | Built: takeover card, balloons and banner in the room, double stars, party hat, a gift creature, countdown from 30 days out; checked by pretending the date |
+| Birthday (the date is not recorded here) | Built: takeover card, balloons and banner in the room, double stars, party hat, a gift creature, countdown from 30 days out; checked by pretending the date |
 
 ## Open items
 
@@ -172,3 +172,18 @@ This file is public, so it holds no last names, school, teacher, grades or perso
 - Not tested on a real iPad or iPhone; only in Chrome at phone and tablet sizes.
 - The GitHub Action has not run on GitHub yet.
 - The old open `sessions` and `profile` collections stay readable until the owner deletes them in the console after the move.
+
+## Christmas, rooms and scoring (November 2026)
+
+| Request | Status |
+|---|---|
+| Stars use the lowest-paying formulas, with daily limits, so prizes last | Built, sandbox-checked |
+| Christmas things: Santa hat, candy canes, wreath, hot cocoa, sweaters, stockings, lanterns, antlers, candy cane sheets, snowman, snowman pillow, elf hat, gingerbread house, North Pole view, nutcracker, elf outfit, Grinch | Built, sandbox-checked |
+| Full-size tree with decorations won by school work; down January 1 | Built, sandbox-checked |
+| A present per December day with Today's Mission finished; mixed box sizes; opened December 25; jersey at present 10, scooter at present 20 | Built, sandbox-checked |
+| Seven new rooms (January 1 bonus room, then every 7,200 stars), 12 prizes each, golden prizes afterwards | Built, sandbox-checked |
+| Drag anything onto real surfaces, touch or mouse; Emmett stands, sits or lies | Built, sandbox-checked with simulated pointer input; not yet tried by hand on a touch screen |
+| Storage drawer; he picks the room; each prize in one place | Built, sandbox-checked |
+| Each room's things stay put: nothing leaves or joins a room unless chosen | Built, sandbox-checked |
+| Real U.S. map colored by progress; tap a state for its name and capital | Built, sandbox-checked |
+

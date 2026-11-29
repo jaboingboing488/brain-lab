@@ -283,6 +283,13 @@ textarea.txt{font:inherit;padding:12px 14px;border:0;border-radius:14px;backgrou
 button.gt:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--accent)}
 .mini{max-width:360px;margin-inline:auto;width:100%}
 .flf{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:start}.flf span{font-size:1.6rem}.flf p{margin:0}
+.roomcard.arranging{outline:3px solid var(--gold);outline-offset:2px}.roomcard.arranging svg.roomsvg{touch-action:none;cursor:grab}.roomcard [data-obj].sel>g{filter:drop-shadow(0 0 3px #FFD84D) drop-shadow(0 0 3px #FFD84D)}
+.selbar{display:flex;flex-direction:column;gap:8px;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}.selbar .row{flex-wrap:wrap}
+.items.drawer .th,.items .th{display:grid;place-items:center;height:76px;width:100%;margin-bottom:6px;background:linear-gradient(#E7EEF6,#CBD8E6);border-radius:12px;overflow:hidden}.items .th svg{width:92%;height:92%}
+.usmap{width:100%;height:auto;display:block;margin-top:8px}.usmap .st{fill:var(--line);stroke:var(--card);stroke-width:1.4;cursor:pointer}.usmap .st.l{fill:var(--gold)}.usmap .st.m{fill:var(--good)}.usmap .st.sel{stroke:var(--accent);stroke-width:4}.usmap text{fill:var(--ink,#0B2233);font-weight:700;text-anchor:middle;pointer-events:none}
+.mapzoom .usmap{max-width:250px;margin-inline:auto}.mapinfo{display:flex;flex-direction:column;gap:2px;font-size:1.1rem;padding:8px 0}.maplegend{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;font-size:.85rem}.maplegend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}.maplegend i.n{background:var(--line)}.maplegend i.l{background:var(--gold)}.maplegend i.m{background:var(--good)}
+.item.away{cursor:default}.item .movehere{margin-top:8px;width:100%;min-height:40px;padding:8px}.roomtabs .mystery{opacity:.6;font-style:italic}.giftbtn{background:linear-gradient(135deg,#C8102E,#E8590C);color:#fff}
+.surprise{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(4,10,24,.8);padding:20px}.surprise .card{max-width:420px;text-align:center}.surprise .door{font-size:3.4rem;display:block}
 .roomcard{border-radius:24px;overflow:hidden;box-shadow:var(--shadow);line-height:0;background:#E4ECF2}.roomcard svg{width:100%;height:auto;display:block}.roomcard.is3d{position:relative;background:#0B1626}.roomcard.is3d>svg{display:none}.roomcard canvas.r3d{display:block;width:100%;touch-action:pan-y;cursor:grab}
 .cdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 .ans.wide{width:100%;max-width:none}.spell-big{font:800 1.6rem var(--f-num);letter-spacing:.12em;text-align:center}
@@ -1929,7 +1936,7 @@ function homeView(){
   ${affirmHtml()}
   <div class="sect">Pick a subject</div>
   <section class="subjgrid">
-    <button class="subj wide" style="--c1:${SUBCOL.es[0]};--c2:${SUBCOL.es[1]}" data-act="nav" data-v="es"><span class="ribbon">${isThu(nowMs())?'THURSDAY ×6':'×4 STARS'}</span><span class="sic">${ICON.es}</span><h3>Spanish</h3><span class="d">${isThu(nowMs())?'¡Hoy es jueves! Every Spanish star counts 1.5 times today.':'The most stars and yards of any subject. Words, listening and writing.'}</span></button>
+    <button class="subj wide" style="--c1:${SUBCOL.es[0]};--c2:${SUBCOL.es[1]}" data-act="nav" data-v="es"><span class="ribbon">×3 STARS</span><span class="sic">${ICON.es}</span><h3>Spanish</h3><span class="d">${isThu(nowMs())?'¡Hoy es jueves! Spanish class day.':'The most stars and yards of any subject. Words, listening and writing.'}</span></button>
     <button class="subj" style="--c1:${SUBCOL.math[0]};--c2:${SUBCOL.math[1]}" data-act="nav" data-v="math"><span class="ribbon">×2 STARS</span><span class="sic">${ICON.math}</span><h3>Math</h3><span class="d">${lastMath?`Last: ${lastMath.correct} of ${lastMath.total} on ${fmtDate(lastMath.ts)}`:'Long division, fractions, mean and more.'}</span></button>
     <button class="subj" style="--c1:${SUBCOL.spell[0]};--c2:${SUBCOL.spell[1]}" data-act="nav" data-v="spell"><span class="ribbon">×2 STARS</span><span class="sic">${ICON.spell}</span><h3>Spelling</h3><span class="d">${esc(cur.name)}: ${mastered} of ${cur.words.length} words mastered.</span></button>
     <button class="subj wide" style="--c1:${SUBCOL.geo[0]};--c2:${SUBCOL.geo[1]}" data-act="nav" data-v="geo"><span class="sic">${ICON.geo}</span><h3>Geography</h3><span class="d">${geoMastered().length} of 50 state capitals mastered. Plus a Florida corner.</span></button>
@@ -2391,6 +2398,14 @@ function geoStats(){
 }
 const geoLevel=a=>{if(!a||!a.length)return'n';const t=a.find(x=>x.t);return t&&t.ok?'m':'l'};
 const geoMastered=()=>{const st=geoStats();return STATES.filter(s=>geoLevel(st[s.ab])==='m')};
+/* ----- the real map: colored by progress; tapping a state shows and says its capital ----- */
+function mapCard(){
+  const st=geoStats(),tag=ab=>geoLevel(st[ab]),m=STATES.filter(x=>tag(x.ab)==='m').length,x=STATES.find(q=>q.ab===S.mapSel);
+  const info=x?`<div class="mapinfo"><b>${esc(x.name)}</b><span>Capital: <strong>${esc(x.cap)}</strong></span><small class="mute">${{m:'Mastered',l:'Learning',n:'New'}[tag(x.ab)]}</small></div>`:'<p class="mute">Tap a state to see and hear its capital.</p>';
+  return`<div class="sect">Your map</div><section class="card"><div class="row between"><h3>The United States</h3><span class="pill">${m} of 50 mastered</span></div>${usMap(tag,S.mapSel)}${info}
+  <div class="sect" style="padding-inline:0">Close-up: the small northeast states</div><div class="mapzoom">${usMap(tag,S.mapSel,'778 62 166 250','Close-up map of the northeast states')}</div>
+  <div class="maplegend"><span><i class="n"></i>New</span><span><i class="l"></i>Learning</span><span><i class="m"></i>Mastered</span></div></section>`;
+}
 /* ----- running a game ----- */
 let geo=null;
 function geoPickStates(region,n){
@@ -2446,7 +2461,7 @@ function geoSubmit(v){
 function geoFinish(){
   const items=geo.qs.map((q,i)=>{const st=geo.st[i];return{t:'geo',g:geo.game,w:q.k,k:q.fl?'fl':q.state.r,ok:st.ok,h:st.h?1:0,err:st.ok&&!st.h?null:st.err||(st.ok?'Needed a hint':null)}});
   const correct=items.filter(i=>i.ok).length,before=stats().stars,snap0=closetSnap(),mBefore=geoMastered().map(s=>s.ab);
-  const pbk=withPlaybook('geo',sessStars('geo',geo.game==='gtest'?'test':'play',credit(items)),'geo:'+geo.game);
+  const pbk=withPlaybook('geo',sessStars('geo',geo.game==='gtest'?'test':'play',credit(items),items.length>=4&&items.every(i=>i.ok&&!i.h)),'geo:'+geo.game);
   const sess={ts:nowMs(),mode:'geo',home:S.home||'',correct,total:items.length,secs:Math.min(7200,Math.round((nowMs()-geo.t0)/1000)),stars:pbk.stars,items};
   saveSession(sess);
   const now=stats().stars;
@@ -2479,7 +2494,7 @@ function geoView(){
   const gm=k=>{const g=GEO_GAMES[k];return`<button class="mode ${g.lead?'lead':''}" data-act="gstart" data-v="${k}"><span class="ic">${ICON[g.ic]}</span><span><h3>${g.name}</h3><span class="d">${g.d}</span></span>${ICON.next}</button>`};
   const chips=['all',...Object.keys(REGIONS)].map(k=>`<button class="${reg===k?'on':''}" data-act="gregion" data-v="${k}">${k==='all'?'All 50':REGIONS[k]}</button>`).join('');
   return nav('Geography')+`<div class="largehead"><h1>Geography</h1><p class="mute">Learn the 50 state capitals. Writing the capital yourself is the best way to remember how it is spelled.</p></div>
-  ${subjHero('geo')}${counterHtml('geo')}
+  ${subjHero('geo')}${counterHtml('geo')}${mapCard()}
   <section class="card"><div class="row between"><h3>Your map</h3><span class="pill">${m} of 50 mastered</span></div>${tileMap()}
     <p class="mute">Green tiles are mastered (passed on a Capitals Test). Blue tiles are in progress.</p></section>
   <div class="sect">Our home state</div>
@@ -2605,18 +2620,20 @@ function bestStreak(){const ds=[...new Set(S.sessions.map(s=>dayNo(s.ts)))].sort
 const examsGood=()=>S.sessions.filter(s=>s.mode==='exam'&&pct(s)>=85).length;
 const masteredWords=()=>{const st=wordStats();return allWords().filter(w=>wordLevel(st[w])==='m').length};
 const NEEDVAL={words:masteredWords,caps:()=>geoMastered().length,teams:()=>nflInfo(nflSess()).teamsM.length,exam:examsGood,streak:bestStreak};
-function needMet(it){if(!it.need)return true;const [k,n]=it.need;return(NEEDVAL[k]?NEEDVAL[k]():subStars(k))>=n}
+function needMet(it){if(it.xmas)return xmasHas(it.xmas);if(!it.need)return true;const [k,n]=it.need;return(NEEDVAL[k]?NEEDVAL[k]():subStars(k))>=n}
 function needText(it){
+  if(it.xmas)return`Christmas prize: ${it.xmas} holiday stars by Dec 24`;
   if(!it.need)return'';const [k,n]=it.need;
   return{words:`Master ${n} spelling words`,caps:`Master ${n} state capitals`,teams:`Master ${n} football teams`,exam:`Score 85% or better on ${n} practice exam${n>1?'s':''}`,streak:`Practice ${n} days in a row`}[k]||`Unlocks at ${n} ${NEEDLAB[k]}stars`;
 }
 /* names of room things unlocked since the last check (compared with a saved list, so mastery prizes are announced too) */
 function roomMet(){const out=[];Object.entries(ROOMSLOTS).forEach(([k,[l,opts]])=>opts.forEach(it=>{if(it.need&&needMet(it))out.push(k+':'+it.id)}));return out}
 function roomWins(){
+  const news=typeof worldNews==='function'?worldNews():[];
   let seen=store.get('bl.seen',null);const now=roomMet();
-  if(!seen){store.set('bl.seen',now);return[]}
+  if(!seen){store.set('bl.seen',now);return news}
   const names=[];now.forEach(key=>{if(!seen.includes(key)){const [k,id]=key.split(':'),it=ROOMSLOTS[k][1].find(x=>x.id===id);if(it&&!names.includes(it.name))names.push(it.name)}});
-  store.set('bl.seen',now);return names;
+  store.set('bl.seen',now);return names.concat(news);
 }
 /* ----- drawing ----- */
 const RR=(x,y,w,h,f,rx,x2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx||0}" fill="${f}" ${x2||''}/>`;
@@ -2749,27 +2766,13 @@ function packArt(id){
   return d;
 }
 /* ----- views ----- */
-function roomView(){
-  const cfg=getAv().room,grp=S.rgroup||'bed',g=ROOMGROUPS.find(x=>x[0]===grp)||ROOMGROUPS[0];
-  const pc=prizeCount();
-  const slot=k=>{const [label,opts]=ROOMSLOTS[k];
-    return`<div class="sect" style="padding-inline:0">${label}</div><div class="items">${opts.map(x=>{
-      const un=needMet(x),on=cfg[k]===x.id;
-      return`<button class="item ${on?'on':''} ${un?'':'lock'}" ${un?'':'disabled'} data-act="rm" data-k="${k}" data-v="${x.id}"><b>${x.c?`<i class="cdot" style="background:${x.c}"></i>`:''}${esc(x.name)}</b><small>${un?(on?'In my room':'Tap to use'):needText(x)}</small></button>`}).join('')}</div>`};
-  return nav('My Room')+`<div class="largehead"><h1>My Room</h1><p class="mute">Prizes take real work. School stars (math, spelling, Spanish and geography) win the coolest ones, and the best need mastery, exam scores or school streaks. Tap the closet door to change your look.</p></div>
-  <section class="roomcard">${roomSvg(cfg)}</section>
-  <div class="row between"><button class="btn" data-act="closet">Open the closet</button><button class="btn quiet" data-act="room3d">${store.get('bl.room3d',true)&&!R3.fail?'Flat view':'3D view'}</button><span class="pill">${pc.have} of ${pc.total} prizes won</span></div>
-  <div class="seg wrap">${ROOMGROUPS.map(([k,l])=>`<button class="${grp===k?'on':''}" data-act="rgroup" data-v="${k}">${l}</button>`).join('')}</div>
-  <section class="card">${g[2].map(slot).join('')}${grp==='books'?critterPanel():''}</section>
-  ${tabbar('room')}`;
-}
 const ckey=x=>x.nfl?1e9:x.need?x.eq:x.at;
 function closetView(){
   const st=stats(),av=getAv(),inf=nflInfo(nflSess());
   const swc=(k,arr,label,names)=>`<div class="sect" style="padding-inline:0">${label}</div><div class="swatches">${arr.map((c,i)=>`<button class="swatch ${av[k]===i?'on':''}" style="background:${c}" data-act="av" data-k="${k}" data-v="${i}" aria-label="${label}: ${names?names[i]:i+1}" title="${names?names[i]:''}"></button>`).join('')}</div>`;
   const it=x=>{const un=closetOpen(x,inf,st.stars),on=x.slot==='extra'?av.extra.includes(x.id):av[x.slot]===x.id;
-    return`<button class="item ${on?'on':''} ${un?'':'lock'}" ${un?'':'disabled'} data-act="av" data-k="item" data-v="${x.id}"><b>${x.name}</b><small>${un?(on?'Wearing it':'Tap to wear'):x.nfl?`Football Club prize: ${x.nfl}`:x.need?needText(x):`Unlocks at ${x.at} stars`}</small></button>`};
-  const sec=(title,slot,clear)=>`<div class="sect">${title}</div><section class="items">${clear||''}${ITEMS.filter(x=>x.slot===slot&&(!x.season||halloween())&&(!x.bday||bdayUnlocked())).sort((p,q)=>ckey(p)-ckey(q)).map(it).join('')}</section>`;
+    return`<button class="item ${on?'on':''} ${un?'':'lock'}" ${un?'':'disabled'} data-act="av" data-k="item" data-v="${x.id}"><b>${x.name}</b><small>${un?(on?'Wearing it':'Tap to wear'):x.nfl?`Football Club prize: ${x.nfl}`:x.xmas?needText(x):x.need?needText(x):`Unlocks at ${x.at} stars`}</small></button>`};
+  const sec=(title,slot,clear)=>`<div class="sect">${title}</div><section class="items">${clear||''}${ITEMS.filter(x=>x.slot===slot&&(!x.season||halloween())&&(!x.bday||bdayUnlocked())&&(!x.xmas||xmasWin()||xmasHas(x.xmas))&&(!x.gift||giftOwned(x.gift))).sort((p,q)=>ckey(p)-ckey(q)).map(it).join('')}</section>`;
   return`<div class="navbar"><button class="back" data-act="nav" data-v="room">${ICON.chev}Room</button><span class="mid">Closet</span><span style="min-width:64px"></span></div>
   <div class="largehead"><h1>Closet</h1><p class="mute">You have <b class="num">${st.stars}</b> stars, and <b class="num">${schoolStars()}</b> of them are school stars from math, spelling, Spanish and geography. The newest prizes need school stars, so football stars do not count for them.</p>${prizeBar()}</div>
   <div class="avbig"><div style="width:190px;height:206px">${avatarSvg(av)}</div></div>
@@ -2900,7 +2903,9 @@ function subjOf(s){
 const isThu=ts=>etDate(ts).getDay()===4;
 /* the most stars one subject can add in a day, and all subjects together */
 const SUBCAP={math:100,spell:100,geo:70,es:150,nfl:70},DAYCAP=250;
-const capFor=(sub,ts)=>sub==='es'&&isThu(ts)?220:SUBCAP[sub];
+/* from this date there is no Thursday extra; earlier days keep the limit they were earned under */
+const NEW_RULES=Date.parse('2026-11-30T00:00:00-05:00');
+const capFor=(sub,ts)=>sub==='es'&&ts<NEW_RULES&&isThu(ts)?220:SUBCAP[sub];
 function starsFrom(list,subs){
   const d={};
   list.forEach(s=>{const sub=subjOf(s);if(subs&&!subs.includes(sub))return;const k=dayNo(s.ts),o=d[k]||(d[k]={ts:s.ts,v:{}});o.v[sub]=(o.v[sub]||0)+(s.stars||0)});
@@ -2909,13 +2914,13 @@ function starsFrom(list,subs){
 const SCHOOL=['math','spell','es','geo'];
 const schoolStars=()=>starsFrom(S.sessions,SCHOOL);
 const totalStars=()=>starsFrom(S.sessions)+nflInfo(nflSess()).bonus;
-/* stars for one finished session: math and spelling pay about double what they used to; Spanish pays the most */
+/* stars for one finished session; Spanish pays the most, geography the least */
 /* a right answer is worth full credit on the first try with no hint; help (a hint or a second try) earns half */
 const HELP_CREDIT=0.5;
 const credit=items=>items.reduce((n,i)=>n+(i.ok?(i.h?HELP_CREDIT:1):0),0);
-function sessStars(sub,kind,correct){
-  let s=sub==='es'?(kind==='test'?correct*5+10:correct*4+8):sub==='geo'?(kind==='test'?correct*3+8:correct*2+3):(kind==='test'?correct*4+10:correct*2+4);
-  if(sub==='es'&&isThu(nowMs()))s=Math.round(s*1.5);
+function sessStars(sub,kind,correct,perfect){
+  const test=kind==='test';
+  let s=sub==='es'?(test?correct*4+10:correct*3+6):sub==='geo'?correct+3+(perfect?5:0):(test?correct*3+6:correct*2+4);
   if(isBday())s*=2;
   return Math.min(100,Math.round(s));
 }
@@ -2941,14 +2946,16 @@ function counterHtml(only){
 }
 /* ----- prizes: one list for everything Emmett can win ----- */
 function closetOpen(x,inf,stars){
+  if(x.xmas)return xmasHas(x.xmas);
+  if(x.gift)return giftOwned(x.gift);
   if(x.nfl)return nflHas(x.id,inf||nflInfo(nflSess()));
   if(x.need)return needMet(x);
   return(stars===undefined?stats().stars:stars)>=x.at;
 }
-const closetSnap=()=>{const inf=nflInfo(nflSess()),st=stats().stars;return ITEMS.filter(x=>!x.season&&!x.bday&&closetOpen(x,inf,st)).map(x=>x.id)};
-const closetNew=snap=>{const inf=nflInfo(nflSess()),st=stats().stars;return ITEMS.filter(x=>!x.season&&!x.bday&&!x.nfl&&!snap.includes(x.id)&&closetOpen(x,inf,st)).map(x=>x.name)};
+const closetSnap=()=>{const inf=nflInfo(nflSess()),st=stats().stars;return ITEMS.filter(x=>!x.season&&!x.bday&&!x.xmas&&!x.gift&&closetOpen(x,inf,st)).map(x=>x.id)};
+const closetNew=snap=>{const inf=nflInfo(nflSess()),st=stats().stars;return ITEMS.filter(x=>!x.season&&!x.bday&&!x.xmas&&!x.gift&&!x.nfl&&!snap.includes(x.id)&&closetOpen(x,inf,st)).map(x=>x.name)};
 function prizeList(){
-  const out=ITEMS.filter(x=>!x.season&&!x.bday).map(x=>({key:'c:'+x.id,met:()=>closetOpen(x)})),seen=new Set();
+  const out=ITEMS.filter(x=>!x.season&&!x.bday&&!x.xmas&&!x.gift).map(x=>({key:'c:'+x.id,met:()=>closetOpen(x)})),seen=new Set();
   Object.entries(ROOMSLOTS).forEach(([k,[l,opts]])=>opts.forEach(x=>{
     if(!x.need)return;const key='r:'+(/^p[1-4]$/.test(k)?'poster':k)+':'+x.id;
     if(seen.has(key))return;seen.add(key);out.push({key,met:()=>needMet(x)});
@@ -2995,7 +3002,7 @@ const BEANC={on:'#0A7E8C',black:'#2A3138',gold:'#D7A22A',red:'#C8102E',green:'#3
 /* ----- full-body Emmett, sized for the room (about 115 tall next to a 164 tall door) ----- */
 function avatarFigure(av){
   const skin=SKIN[av.skin]||SKIN[2],shirt=av.top==='gi'?'#F4F7FA':WGEN[av.top]&&WGEN[av.top].slot==='top'?WGEN[av.top].c1:OUTFIT[av.outfit]||OUTFIT[0],shoe=OUTFIT[av.bandc]||OUTFIT[2];
-  const long=['jacket','gi','hoodie'].includes(av.top),bare=av.top==='runner',pro=['jersey','fbjersey'].includes(av.top),k=.46,bw=120*k,bh=130*k;
+  const long=['jacket','gi','hoodie','xsweatr','xsweatg','elfsuit'].includes(av.top),bare=av.top==='runner',pro=['jersey','fbjersey','jagjersey'].includes(av.top),k=.46,bw=120*k,bh=130*k;
   const top=-115,white=av.top==='gi',pants=white?'#F4F7FA':'#2F4A6B',pd=shade(pants,.72),pl=shade(pants,1.18);
   const sd=shade(shirt,.7),sl=shade(shirt,1.2);
   /* arm: shoulder -> elbow -> wrist, tucked under the bust at the top so the shoulder reads as one piece */
@@ -3037,102 +3044,6 @@ function roomLight(c){
   const sun=night?'':`<g style="mix-blend-mode:screen" pointer-events="none"><ellipse cx="535" cy="84" rx="64" ry="78" fill="url(#rl-sun)" filter="url(#rl-bloom)" opacity=".9"/><ellipse cx="500" cy="262" rx="150" ry="40" fill="url(#rl-warm)" transform="rotate(-8 500 262)"/><ellipse cx="400" cy="206" rx="70" ry="22" fill="url(#rl-warm)" opacity=".7"/></g>`;
   const moon=night?`<g style="mix-blend-mode:screen" pointer-events="none"><ellipse cx="535" cy="84" rx="60" ry="70" fill="#7FA6FF" opacity=".28" filter="url(#rl-bloom)"/><ellipse cx="500" cy="262" rx="140" ry="36" fill="#7FA6FF" opacity=".12" filter="url(#rl-bloom)"/></g>`:'';
   return sun+moon+`<rect width="780" height="330" fill="url(#rl-grad)" pointer-events="none"/>`;
-}
-function roomSvg(c){
-  const SH=178,av=getAv();
-  let D='';
-  const G=(id,stops,x2,y2)=>{D+=`<linearGradient id="${id}" x1="0" y1="0" x2="${x2||0}" y2="${y2===undefined?1:y2}">${stops.map(([o,col])=>`<stop offset="${o}" stop-color="${col}"/>`).join('')}</linearGradient>`;return`url(#${id})`};
-  const wood=(id,col)=>G(id,[[0,shade(col,1.18)],[1,shade(col,.78)]]);
-  D+=`<filter id="f-sh" x="-20%" y="-12%" width="140%" height="135%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="7" result="s1"/><feOffset in="s1" dx="7" dy="11" result="s2"/><feFlood flood-color="#1B1030" flood-opacity=".30"/><feComposite in2="s2" operator="in" result="longsh"/><feGaussianBlur in="SourceAlpha" stdDeviation="1.8" result="a1"/><feOffset in="a1" dx="0" dy="2" result="a2"/><feFlood flood-color="#000" flood-opacity=".38"/><feComposite in2="a2" operator="in" result="ao"/><feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="bl"/><feDiffuseLighting in="bl" surfaceScale="3" diffuseConstant="1.18" lighting-color="#fff" result="df"><feDistantLight azimuth="225" elevation="55"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="df" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="shaded"/><feSpecularLighting in="bl" surfaceScale="3" specularConstant=".7" specularExponent="20" lighting-color="#FFF1D6" result="sp"><feDistantLight azimuth="225" elevation="50"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="spc"/><feComposite in="shaded" in2="spc" operator="arithmetic" k1="0" k2="1" k3=".7" k4="0" result="lit"/><feMerge><feMergeNode in="longsh"/><feMergeNode in="ao"/><feMergeNode in="lit"/></feMerge></filter>`;
-  D+=`<filter id="rl-grade" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="1.14"/><feComponentTransfer><feFuncR type="gamma" amplitude="1.04" exponent=".94" offset="0"/><feFuncG type="gamma" amplitude="1.03" exponent=".94" offset="0"/><feFuncB type="gamma" amplitude="1.0" exponent=".96" offset="0"/></feComponentTransfer></filter><filter id="rl-bloom" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter><radialGradient id="rl-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF3C8" stop-opacity=".85"/><stop offset="1" stop-color="#FFE29A" stop-opacity="0"/></radialGradient><radialGradient id="rl-warm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD58A" stop-opacity=".5"/><stop offset="1" stop-color="#FFD58A" stop-opacity="0"/></radialGradient><linearGradient id="rl-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE7B0" stop-opacity=".16"/><stop offset=".5" stop-color="#FFE7B0" stop-opacity="0"/><stop offset="1" stop-color="#2A2060" stop-opacity=".22"/></linearGradient>`;
-  const wallc=WALLC[c.wall]||WALLC.cloud,dark=c.wall==='night',flr=FLOORC[c.floor]||FLOORC.wood;
-  const sheet=roomOpt('sheets',c.sheets);
-  let s=RR(0,0,780,224,wallc)+RR(0,0,780,224,G('g-wall',[[0,'rgba(255,255,255,.3)'],[.55,'rgba(255,255,255,0)'],[1,'rgba(0,0,0,.16)']]));
-  /* floor */
-  s+=RR(0,224,780,106,flr[0]);
-  if(c.floor==='carpet')for(let i=0;i<260;i++)s+=`<rect x="${(i*37)%780}" y="${226+(i*53)%100}" width="3" height="1.6" fill="${i%2?'rgba(255,255,255,.18)':'rgba(0,0,0,.14)'}"/>`;
-  else if(c.floor==='turf'){for(let i=0;i<10;i++)s+=RR(i*78,224,39,106,flr[1],0);for(let i=0;i<=10;i++)s+=`<path d="M${i*78} 224V330" stroke="rgba(255,255,255,.55)" stroke-width="2"/>`}
-  else for(let i=0;i<44;i++){s+=RR(i*18,224,18,106,i%3===0?flr[1]:'rgba(0,0,0,0)',0,'opacity=".55"')+`<path d="M${i*18} 224V330" stroke="rgba(0,0,0,.12)" stroke-width="1"/>`}
-  s+=RR(0,224,780,106,G('g-floor',[[0,'rgba(0,0,0,.2)'],[.5,'rgba(255,255,255,0)'],[1,'rgba(255,255,255,.12)']]));
-  s+=RR(0,214,780,10,dark?'#2A3A5C':shade(wallc,.94))+RR(0,214,780,2.4,'rgba(255,255,255,.7)')+RR(0,222,780,2,'rgba(0,0,0,.14)');
-  /* string lights */
-  if(c.lights&&c.lights!=='none'){
-    s+=`<path d="M-4 14Q65 40 130 14T260 14T390 14T520 14T650 14T780 14T910 14" fill="none" stroke="#444" stroke-width="1.4"/>`;
-    const pal=c.lights==='warm'?['#FFF3B0','#FFE08A']:c.lights==='tealgold'?['#2FD0C5','#E8B923']:['#FFD84D','#FF7A00','#2FD0C5','#FFF3B0'];
-    [[26,27],[65,31],[104,27],[156,26],[195,30],[234,26],[286,26],[325,30],[364,26],[416,26],[455,30],[494,27],[534,26],[573,30],[612,26],[651,30],[690,26],[729,30],[768,26]].forEach(([x,y],i)=>{const col=pal[i%pal.length];
-      s+=`<circle cx="${x}" cy="${y}" r="10" fill="${col}" opacity=".2"/><circle cx="${x}" cy="${y}" r="5.4" fill="${col}" stroke="rgba(0,0,0,.25)" stroke-width=".8"/><circle cx="${x-1.6}" cy="${y-1.8}" r="1.6" fill="#fff" opacity=".7"/>`});
-  }
-  s+=`<g transform="translate(${SH} 0)">`;
-  /* window, with a view */
-  const v=c.window||'day',vg={day:[['0','#6DBBEE'],['1','#D3EEFB']],sunset:[['0','#5B4B9A'],['.55','#F58A4B'],['1','#FFD27A']],night:[['0','#0B1033'],['1','#27346B']],beach:[['0','#6DBBEE'],['1','#D3EEFB']],stadium:[['0','#27346B'],['1','#7A8BB8']],space:[['0','#05060F'],['1','#14183A']]}[v]||[['0','#6DBBEE'],['1','#D3EEFB']];
-  s+=RR(316,30,82,108,'#fff',3,'filter="url(#f-sh)"')+RR(322,36,70,96,G('g-win',vg.map(([a,b])=>[+a,b])),2);
-  const cloud=(x,y,r)=>EL(x,y,r*1.5,r*.6,'rgba(255,255,255,.9)')+EL(x+r*.7,y-r*.3,r,r*.55,'rgba(255,255,255,.9)');
-  if(v==='day')s+=cloud(346,62,8)+cloud(372,84,6);
-  if(v==='sunset')s+=`<circle cx="357" cy="104" r="14" fill="#FFE9A0" opacity=".9"/>`+PP('M322 112H392V132H322Z','#3A2748')+PP('M336 112V98Q332 92 340 94M336 98Q342 92 344 98','none','stroke="#3A2748" stroke-width="2" fill="none"');
-  if(v==='night'||v==='space'){[[332,50],[350,64],[372,46],[382,82],[338,98],[364,110],[388,58]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`);}
-  if(v==='night')s+=`<circle cx="372" cy="60" r="9" fill="#FFF3B0"/><circle cx="376" cy="57" r="8" fill="#27346B"/>`;
-  if(v==='space')s+=`<circle cx="348" cy="94" r="14" fill="#E5674A"/><path d="M336 90Q348 98 360 90" stroke="#B4442E" stroke-width="2" fill="none"/><circle cx="378" cy="56" r="5" fill="#4DA3FF"/><ellipse cx="378" cy="56" rx="9" ry="2" fill="none" stroke="#E8CB86"/>`;
-  if(v==='beach')s+=PP('M322 96Q340 90 357 96T392 96V132H322Z','#2F9CC4')+PP('M322 112Q350 104 392 114V132H322Z','#F2E2B0')+PP('M376 112V88','none','stroke="#8A5A33" stroke-width="2.4"')+PP('M376 88Q366 84 362 90M376 88Q386 84 390 90M376 88Q370 78 366 80M376 88Q382 78 386 80','none','stroke="#3CB878" stroke-width="2.4" stroke-linecap="round" fill="none"')+cloud(344,58,7);
-  if(v==='stadium')s+=PP('M322 112L336 100H378L392 112V132H322Z','#3A4770')+[[336,92],[378,92]].map(([x,y])=>`<path d="M${x} ${y}V108" stroke="#C9D1D6" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="3" fill="#FFF3B0"/><circle cx="${x}" cy="${y}" r="8" fill="#FFF3B0" opacity=".25"/>`).join('')+PP('M322 120H392','none','stroke="rgba(255,255,255,.25)"');
-  s+=`<path d="M357 36V132M322 84H392" stroke="#fff" stroke-width="3"/>`+RR(312,132,90,7,'#fff',2,'filter="url(#f-sh)"')+PP('M330 138L398 138L470 330L360 330Z',G('g-beam',[[0,'rgba(255,255,255,.28)'],[1,'rgba(255,255,255,0)']]));
-  s+=curtainArt(c.curtains);
-  s+=WALL_BACK(c);
-  /* posters */
-  [['p4',86],['p1',138],['p2',190],['p3',242]].forEach(([k,x])=>{if(c[k]&&c[k]!=='none')s+=`<g transform="translate(${x} 28)" filter="url(#f-sh)">${RR(-3,-3,50,62,'#fff',3,'stroke="rgba(0,0,0,.2)"')}${posterArt(c[k])}${RR(0,0,44,56,G('g-pg'+k,[[0,'rgba(255,255,255,.22)'],[.5,'rgba(255,255,255,0)']],1,1))}</g>`});
-  /* left wall pieces stay on the left edge: closet, hook rack, laundry, bean bag, blaster rack */
-  s+=`<g transform="translate(${-SH} 0)">`;
-  const dcol=DOORC[c.door]||DOORC.wood,dl=lum(dcol)>.6;
-  s+=`<g data-act="closet" style="cursor:pointer" role="button" aria-label="Open the closet" filter="url(#f-sh)">`+RR(8,62,66,164,shade(dcol,.72),3)+RR(14,68,54,152,wood('g-door',dcol),2)+`<path d="M41 68V220" stroke="${shade(dcol,.6)}" stroke-width="3"/>`+[[18,82,20,60],[44,82,20,60],[18,150,20,56],[44,150,20,56]].map(([x,y,w,h])=>RR(x,y,w,h,'rgba(0,0,0,.09)',2)+`<path d="M${x+1} ${y+h-1}V${y+1}H${x+w-1}" fill="none" stroke="rgba(255,255,255,${dl?.7:.28})" stroke-width="1"/>`).join('')+`<circle cx="36" cy="146" r="3" fill="url(#ag-gold)"/><circle cx="46" cy="146" r="3" fill="url(#ag-gold)"/>`;
-  if(c.hoop&&c.hoop!=='none'){const hc=c.hoop==='blue'?'#2F7FD0':'#C8102E';s+=RR(66,76,4,30,'#555',1)+RR(20,78,44,32,'#fff',2,`stroke="${hc}" stroke-width="2"`)+RR(33,92,18,14,'none',0,`stroke="${hc}" stroke-width="2"`)+`<ellipse cx="42" cy="114" rx="11" ry="3.4" fill="none" stroke="#FF7A00" stroke-width="2.4"/><path d="M32 115L36 132M52 115L48 132M42 117V134M36 132Q42 136 48 132" fill="none" stroke="#fff" stroke-width="1.2"/>`}
-  s+='</g>';
-  const rc=RACKC[c.rack]||RACKC.wood;
-  s+=RR(76,84,40,8,wood('g-rack',rc),2)+[84,94,106].map(x=>`<circle cx="${x}" cy="88" r="2.4" fill="#E9EEF3" stroke="rgba(0,0,0,.3)" stroke-width=".6"/>`).join('')+packArt(c.pack);
-  s+=laundryArt(c.laundry);
-  s+=RR(12,48,58,14,'#6B4423',5,'stroke="rgba(0,0,0,.25)"')+`<text x="41" y="58.4" text-anchor="middle" style="fill:#fff;font:800 9px Inter,system-ui,sans-serif;letter-spacing:1.4px">CLOSET</text>`;
-  if(c.beanbag&&c.beanbag!=='none'){const bc=BEANC[c.beanbag]||'#0A7E8C';s+=EL(52,300,34,12,'rgba(0,0,0,.22)')+PP('M18 298C16 270 34 258 52 258C72 258 88 272 86 298C80 306 24 306 18 298Z',G('g-bean',[[0,shade(bc,1.25)],[1,shade(bc,.78)]]))+PP('M30 270Q50 262 70 272','none','stroke="rgba(255,255,255,.45)" stroke-width="3" fill="none"')+(c.beanbag==='ball'?`<path d="M52 266V292M46 272H58M46 279H58M46 286H58" stroke="#fff" stroke-width="2"/>`:'')}
-  s+=`<g transform="translate(0 -14)">${rackArt(c.rack2)}</g>`;
-  s+='</g>';
-  /* bed */
-  const fc=FRAMEC[c.bedframe]||FRAMEC.wood;
-  s+=EL(212,232,98,7,'rgba(0,0,0,.25)');
-  s+=`<g filter="url(#f-sh)">`+PP('M126 156V104Q126 92 138 92H286Q298 92 298 104V156Z',wood('g-head',fc))+RR(134,100,156,50,'rgba(0,0,0,.14)',6)+RR(136,102,152,3,'rgba(255,255,255,.35)',1.5)+`<path d="M126 104Q126 92 138 92H286Q298 92 298 104" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.6"/>`+RR(126,196,14,34,wood('g-leg1',fc))+RR(284,196,14,34,wood('g-leg2',fc))+RR(124,194,176,14,wood('g-rail',fc),3)+`</g>`;
-  s+=sheetArt(sheet.id,sheet.c)+RR(128,148,168,52,G('g-mat',[[0,'rgba(255,255,255,0)'],[.7,'rgba(0,0,0,.04)'],[1,'rgba(0,0,0,.22)']]),8)+pillowArt(c.pillow)+[170,254].map(x=>EL(x-8,132,16,5,'rgba(255,255,255,.28)')).join('');
-  s+=rugArt(c.rug);
-  /* dresser + globe */
-  const dc=roomOpt('dresser',c.dresser).c,knob=lum(dc)>.6?'#555':'url(#ag-gold)';
-  s+=`<g filter="url(#f-sh)">`+RR(314,168,86,56,wood('g-dr',dc),3,'stroke="rgba(0,0,0,.25)"')+RR(310,164,94,8,shade(dc,.85),3)+RR(310,164,94,2.4,'rgba(255,255,255,.5)',1.2)+[0,1,2].map(i=>RR(320,176+i*15,74,12,'rgba(0,0,0,.1)',2)+`<path d="M321 ${187+i*15}V${177+i*15}H393" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/><circle cx="357" cy="${182+i*15}" r="2.2" fill="${knob}"/>`).join('')+`</g>`;
-  if(c.globe&&c.globe!=='none'){
-    const sea=c.globe==='gold'?'#D9B77A':c.globe==='glow'?'#12306B':'#3E86D6',land=c.globe==='gold'?'#8A5A33':c.globe==='glow'?'#2FD0C5':'#6DBF5B',stand=c.globe==='gold'?'url(#ag-gold)':'#555';
-    s+=(c.globe==='glow'?`<circle cx="342" cy="138" r="24" fill="#2FD0C5" opacity=".18"/>`:'')+RR(335,160,14,4,stand,1)+RR(341,150,2,10,stand)+`<path d="M328 130A15 15 0 0 0 352 150" fill="none" stroke="${c.globe==='gold'?'#B8860B':'#B9854F'}" stroke-width="2"/><circle cx="342" cy="138" r="14" fill="${sea}"/><path d="M334 130Q340 126 344 132Q340 138 346 142Q338 148 336 140Z" fill="${land}"/><path d="M345 128Q352 130 350 136Z" fill="${land}"/><ellipse cx="342" cy="138" rx="6" ry="14" fill="none" stroke="rgba(255,255,255,.4)"/><ellipse cx="337" cy="132" rx="4" ry="6" fill="rgba(255,255,255,.22)"/>`;
-  }
-  /* telescope */
-  if(c.telescope&&c.telescope!=='none'){
-    const tc=c.telescope==='brass'?['url(#ag-gold)','#6B4423','#8A5A33']:c.telescope==='black'?['#2A3138','#1A1F24','#C8102E']:['#E9EEF3','#555','#0A7E8C'];
-    s+=`<path d="M418 172L404 224M418 172L432 224M418 172V224" stroke="${tc[1]}" stroke-width="3" stroke-linecap="round"/><circle cx="418" cy="170" r="4" fill="#333"/><g transform="translate(418 170) rotate(-42)">${RR(-6,-52,12,56,tc[0],3,'stroke="#9AA3AB"')}${RR(-7,-52,14,6,tc[2],2)}${RR(-7,-30,14,3,'#D7A22A')}${RR(-3,2,6,10,'#555',2)}${RR(-4.4,-48,3,40,'rgba(255,255,255,.35)',1.5)}</g>`;
-  }
-  s+=`<g transform="translate(8 0)">${tvArt(c.tv)}${arcadeArt(c.arcade)}</g>`+floorArt(c.floorA);
-  /* desk: full-height writing desk with a drawer pedestal, items spaced along the top */
-  const dk=DESKC[c.desk]||DESKC.wood,T=158,dknob=lum(dk)>.6?'#555':'url(#ag-gold)';
-  s+=`<g filter="url(#f-sh)">`+RR(440,T+7,6,224-T-7,shade(dk,.74),1.5)+RR(446,T+6,54,8,shade(dk,.66))+RR(447,T+14,52,40,'rgba(0,0,0,.13)',2)+RR(447,T+14,52,3,'rgba(0,0,0,.14)')
-    +RR(500,T+7,30,224-T-7,wood('g-dped',shade(dk,.92)),2,'stroke="rgba(0,0,0,.22)"')
-    +[0,1,2].map(i=>RR(503,T+11+i*19,24,16,'rgba(0,0,0,.11)',2)+RR(503,T+11+i*19,24,1.6,'rgba(255,255,255,.28)',1)+RR(509,T+17+i*19,12,2.6,dknob,1.3)).join('')
-    +RR(434,T,98,7,wood('g-desk',dk),2.5)+RR(434,T,98,2,'rgba(255,255,255,.55)',1)+RR(434,T+5,98,2,'rgba(0,0,0,.18)')+RR(446,T+38,54,3,shade(dk,.7),1)+`</g>`;
-  s+=`<g transform="translate(-4 ${T-178})">${lampArt(c.lamp)}</g><g transform="translate(-2 ${T-178})">${deskAArt(c.deskA)}</g><g transform="translate(8 ${T-178})">${deskBArt(c.deskB)}</g>`;
-  s+=WALL_ART(c)+FRONT_ART(c);
-  s+='</g>';
-  /* Emmett, standing in the room at room scale */
-  s+=`<g data-act="closet" style="cursor:pointer" role="button" aria-label="Emmett. Tap to open the closet" transform="translate(206 294) scale(1.22)">${avatarFigure(av)}</g>`;
-  if(isBday())s+=bdayRoomArt();
-  s+=roomPolish();
-  if(halloween()){
-    const pk=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${pumpkinSvg(40).replace(/^<svg[^>]*>/,'').replace('</svg>','')}</g>`;
-    s+=`<g opacity=".85" stroke="#fff" stroke-width=".9" fill="none"><path d="M0 0L52 52M0 0L26 66M0 0L66 24M0 0L8 70M0 0L70 6"/><path d="M12 0Q10 10 0 12M26 0Q22 22 0 26M42 0Q36 36 0 42M58 0Q50 50 0 58"/></g>`;
-    s+=`<path d="M96 0V26" stroke="#555" stroke-width=".9"/><g transform="translate(96 30)"><ellipse rx="4" ry="3.4" fill="#1B1230"/><circle cy="-4" r="2.4" fill="#1B1230"/><path d="M-3 -1L-8 -5M-3 1L-9 2M3 -1L8 -5M3 1L9 2" stroke="#1B1230" stroke-width="1" fill="none"/></g>`;
-    [[478,22,.9],[440,48,.6],[682,26,.7],[112,52,.55]].forEach(([x,y,k])=>s+=`<g transform="translate(${x} ${y}) scale(${k})"><path d="${BAT_PATH}" fill="#1B1230"/><circle cx="18" cy="6" r="1" fill="#FF9A3C"/><circle cx="22" cy="6" r="1" fill="#FF9A3C"/></g>`);
-    s+=pk(548,148,.7)+pk(476,214,1.1)+pk(494,246,.6);
-    s+=`<g transform="translate(734 252)"><path d="M0 40V12Q0 -4 14 -4Q28 -4 28 12V40Q24 36 21 40Q17 36 14 40Q10 36 7 40Q3 36 0 40Z" fill="#fff" stroke="#C9D1D6"/><circle cx="9" cy="14" r="2.6" fill="#101820"/><circle cx="19" cy="14" r="2.6" fill="#101820"/><ellipse cx="14" cy="24" rx="3" ry="3.6" fill="#101820"/></g>`;
-  }
-  return`<svg viewBox="0 0 780 330" role="img" aria-label="Emmett's bedroom"><defs>${D}<linearGradient id="rm-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CC4F0"/><stop offset="1" stop-color="#CBEBFA"/></linearGradient></defs><g filter="url(#rl-grade)">${s}</g>${roomLight(c)}</svg>`;
 }
 /* arcade games and TV, with a second choice each */
 function tvArt(id){
@@ -3382,6 +3293,7 @@ function act(a,v,d){
     case'gregion':S.geoRegion=v;render();break;
     case'gstudy':S.from='geo';S.view='gstudy';render();break;
     case'flfacts':S.from='geo';S.view='flfacts';render();break;
+    case'mapst':{S.mapSel=v;const x=stateBy(v);if(x)say(x.name+'. The capital is '+x.cap);render();break}
     case'gflip':{const o=S.gOpen||(S.gOpen=new Set());if(o.has(v))o.delete(v);else{o.add(v);const s=stateBy(v);say(s.name,s.cap)}render();break}
     case'gcheck':{const el=document.getElementById('gans');geoSubmit(el?el.value:'');break}
     case'gpick':geoSubmit(v);break;
@@ -3389,6 +3301,7 @@ function act(a,v,d){
     case'gnext':if(geo.i<geo.qs.length-1){geo.i++;render()}else geoFinish();break;
     case'closet':S.from='room';S.view='closet';render();break;
     case'rm':setRoom(d.k,v);break;
+    case'goroom':case'arrange':case'rtab':case'dcat':case'dmore':case'ditem':case'dmove':case'away':case'sendto':case'bringme':case'look':case'hang':case'hangall':case'bringtree':case'openone':case'openall':case'roomreveal':worldAct(a,v,d);break;
     case'rgroup':S.rgroup=v;render();break;
     case'rehome':S.view='pickhome';render();break;
     case'start':start(v);break;
@@ -3495,7 +3408,7 @@ function act(a,v,d){
 }
 
 ICON.es='<svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="currentColor"/><text x="12" y="13.4" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="-apple-system,Inter,sans-serif">Ñ</text></svg>';
-const SUBTAG={math:['Math pays double','×2','A right answer on the first try, with no hint, earns about 2 stars. A hint or a second try earns half. Each activity scores once a day, and a practice exam can pay up to 90.'],spell:['Spelling pays double','×2','A right answer on the first try, with no hint, earns about 2 stars. A hint or a second try earns half. Each activity scores once a day, and the Practice Test can pay up to 90.'],geo:['Geography pays more now','×2','A right answer on the first try, with no hint, earns about 2 stars. A hint or a second try earns half. Each activity scores once a day.']};
+const SUBTAG={math:['Math pays double','×2','A right answer on the first try, with no hint, earns about 2 stars. A hint or a second try earns half. Each activity scores once a day, and a practice exam can pay up to 66.'],spell:['Spelling pays double','×2','A right answer on the first try, with no hint, earns about 2 stars. A hint or a second try earns half. Each activity scores once a day, and the Practice Test can pay up to 66.'],geo:['Geography stars','×1','A right answer on the first try, with no hint, earns 1 star, and a perfect game adds 5. A hint or a second try earns half. Each activity scores once a day.']};
 function subjHero(sub){
   const t=SUBTAG[sub],col=SUBCOL[sub];
   return`<section class="pagehero" style="--c1:${col[0]};--c2:${col[1]}"><div><b>${t[0]}</b><span>${t[2]}</span></div><div class="x">${t[1]}</div></section>`;
@@ -3630,7 +3543,7 @@ function esFinish(){
   const sess={ts:nowMs(),mode:'es',home:S.home||'',correct,total:items.length,secs:Math.min(7200,Math.round((nowMs()-es.t0)/1000)),stars:pbk.stars,items};
   saveSession(sess);S.bump='es';
   const now=stats().stars;
-  es.result=Object.assign({},sess,{pb:pbk.bonus,rep:pbk.repeat,thu:isThu(nowMs()),
+  es.result=Object.assign({},sess,{pb:pbk.bonus,rep:pbk.repeat,
     missed:es.qs.map((q,i)=>({q,st:es.st[i]})).filter(x=>!x.st.ok),
     newly:esMastered().filter(w=>!mBefore.includes(w.id)).map(w=>w.es),
     unlocked:closetNew(snap),
@@ -3645,7 +3558,7 @@ function esView(){
     return`<button class="skill ${(S.eslesson||ES_LESSONS[0].id)===l.id?'cur':''}" data-act="eslesson" data-v="${l.id}"><b>${esc(l.name)}</b><span class="track2"><span class="fill" style="width:${p}%"></span></span><small>${esc(l.note)} · ${mm} of ${l.words.length} mastered</small></button>`};
   const gm=([k,g])=>`<button class="mode ${g.lead?'lead':''}" data-act="esgame" data-v="${k}"><span class="ic">${ICON[g.ic]}</span><span><h3>${g.name}</h3><span class="d">${g.d}</span></span>${ICON.next}</button>`;
   return nav('Spanish')+`<div class="largehead"><h1>Spanish <small class="hola">¡Hola!</small></h1><p class="mute">Spanish class is on Thursdays. Practice here and earn the most stars and yards of any subject.</p></div>
-  <section class="esbanner ${thu?'thu':''}"><div><b>${thu?'¡Hoy es jueves! Spanish day':'Spanish pays the most stars'}</b><span>${thu?'Every Spanish star counts 1.5 times today.':'A clean right answer earns about 4 stars, and 6 on Thursdays. A hint or a second try earns half. Each activity scores once a day.'}</span></div><div class="x">${thu?'×6':'×4'}</div></section>
+  <section class="esbanner ${thu?'thu':''}"><div><b>${thu?'¡Hoy es jueves! Spanish day':'Spanish pays the most stars'}</b><span>A clean right answer earns about 3 stars, and 4 on the Spanish Test. A hint or a second try earns half. Each activity scores once a day.</span></div><div class="x">×3</div></section>
   ${counterHtml('es')}
   <section class="card"><div class="row between"><h3>Your words</h3><span class="pill">${m} of ${ES_ALL.length} mastered</span></div><p class="mute">Mastered means right on a Spanish Test. All the games use the words from <b>${esc(cur)}</b>. Pick a different set below.</p></section>
   <div class="sect">Games</div><section class="modes">${Object.entries(ES_GAMES).map(gm).join('')}
@@ -3698,7 +3611,7 @@ function esResView(){
   return`<div class="navbar"><button class="back" data-act="exit">${ICON.chev}Done</button><span class="mid">¡Fin!</span><span style="min-width:64px"></span></div>
   <section class="card"><h2>¡Buen trabajo!</h2>
   <div class="row" style="gap:22px"><div><div class="bigscore">${s.correct}/${s.total}</div><span class="mute">${p}% right</span></div><div><div class="bigscore"><span style="color:var(--gold)">★</span> +${s.stars}</div><span class="mute">stars earned</span></div></div>
-  <p>${msg}</p>${s.thu?'<div class="fb good">Thursday bonus: Spanish stars counted 1.5 times today.</div>':''}${s.pb?`<div class="fb good">Playbook bonus: +${s.pb} stars for finishing math, spelling and Spanish or geography today.</div>`:''}
+  <p>${msg}</p>${s.pb?`<div class="fb good">Playbook bonus: +${s.pb} stars for finishing math, spelling and Spanish or geography today.</div>`:''}
   ${wins.map(w=>`<div class="fb good">${esc(w)}</div>`).join('')}
   ${s.missed.length?`<h3>Let's look at ${s.missed.length===1?'this one':'these'}</h3>${s.missed.map(({q,st})=>`<details><summary>${esc(q.prompt)} <span class="mute">(${esc(q.ans)})</span></summary><p style="margin-top:8px">${esc(q.why)}${st.given?` You answered <b>${esc(st.given)}</b>.`:''}</p></details>`).join('')}`:'<div class="fb good">No misses. Perfect!</div>'}
   <div class="row"><button class="btn" data-act="esgame" data-v="${s.items[0].g}">Play again</button><button class="btn tint" data-act="exit">Done</button></div></section>`;
@@ -4577,7 +4490,7 @@ function calendarHtml(){
   const thu=[];for(let d=1;d<=dim;d++)if((lead+d-1)%7===4)thu.push(d);
   return`<section class="card cal"><div class="calhead"><button data-act="calmo" data-v="-1" aria-label="Previous month">‹</button><h3>${MONTHS[m]} ${y}</h3><button data-act="calmo" data-v="1" aria-label="Next month">›</button></div>
   <div class="calgrid">${DOWS.map((c,i)=>`<div class="dow ${i===4?'thu':''}">${c}</div>`).join('')}${cells}</div>
-  <div class="callegend"><span>● a day you practiced</span><span style="color:#E5412D">▭ Thursday: Spanish stars ×1.5</span></div>
+  <div class="callegend"><span>● a day you practiced</span><span style="color:#E5412D">▭ Thursday: Spanish class</span></div>
   ${evs?`<div class="calev">${evs}</div>`:''}
   ${off?`<div class="row"><button class="btn quiet" data-act="calmo" data-v="0">Back to this month</button></div>`:''}</section>`;
 }
@@ -4737,56 +4650,28 @@ function decorate(){
 /* ----- 3D room: loaded on demand from room3d.js; if the browser cannot do 3D, the flat room simply stays ----- */
 const R3={inst:null,loading:false,fail:false};
 /* anything the 3D room has no hand-built model for is drawn from its existing artwork as a lit card standing in the scene */
-function room3dSprites(c,av){
-  const defs=(roomSvg(c).match(/<defs>[\s\S]*?<\/defs>/g)||[]).join('');
-  const clean=x=>x.replace(/ filter="url\(#f-sh\)"/g,'');
-  const snip=(inner,x,y,w,h,sc)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${Math.round(w*sc)}" height="${Math.round(h*sc)}">${defs}${clean(inner)}</svg>`;
-  const SH=178,out=[];
-  const add=(inner,x,y,w,h,pos,o={})=>{if(inner)out.push(Object.assign({svg:snip(inner,x,y,w,h,o.sc||4),w:w/100,h:h/100},pos,o))};
-  const all=(c.critters||[]).slice(-12);
-  /* whole back wall: big poster, headwall, banner, board, ceiling, calendar, wall shelf */
-  const wall=`<g transform="translate(${SH} 0)">${(c.headwall&&c.headwall!=='none'?`<g transform="translate(90.6 17) scale(.72)">${headwallArt(c.headwall)}</g>`:'')+bigPosterArt(c.bigposter||'bigrex')+(['trophies','books','comics','builds','belts','fossils'].includes(c.shelf)?'':shelfDraw(c,all.slice(9)))+WALL_ART(c)}</g>`;
-  add(wall,0,0,780,330,{x:0,y:.59,z:0,kind:'wall'},{sc:2.6});
-  /* things that sit in front of the bed and window: sill, bed topper, chair */
-  const front=`<g transform="translate(${SH} 0)">${FRONT_ART(c)}</g>`;
-  if(front.length>60)add(front,0,0,780,330,{x:0,y:.59,z:0,kind:'front'},{sc:2.6});
-  /* critters on the bookcase (the flat room draws them on its shelves) */
-  const slots=[[-.15,1.17],[0,1.17],[.15,1.17],[-.15,1.55],[0,1.55],[.15,1.55],[-.15,.03],[0,.03],[.15,.03]];
-  all.slice(0,9).forEach((id,i)=>{const q=slots[i];if(CRIT[id])add(critSvg(id,0,0,1),-26,-34,52,40,{x:-2.45+q[0],y:q[1]+.02,z:-1.98,face:1},{sc:6,w:.2,h:.155})});
-  return out;
-}
-const R3_HATS=['band','ninja','cap','visor','beanie','fbhelmet','helmet','paleo','wizard','bdayhat','headset','champ','crown'];
-function room3dData(){
-  const av=getAv(),c=av.room,col=s=>{const x=roomOpt(s,c[s]);return x&&x.c};
-  const on=k=>c[k]&&c[k]!=='none'?c[k]:'';
-  const posters=['p4','p1','p2','p3'].map(k=>c[k]&&c[k]!=='none'?{svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 56" width="352" height="448">${posterArt(c[k])}</svg>`}:{});
+const R3_HATS=['band','ninja','cap','visor','beanie','fbhelmet','helmet','paleo','wizard','bdayhat','headset','champ','crown','santa','elfhat','xantlers'];
+/* everything the 3D figure needs from the closet */
+function avatar3d(av,head,shirt){
   /* the figure follows the closet: same shirt colour rule, sleeve types and shoe colour as the flat figure */
-  const head=isBday()&&!av.head?'bdayhat':av.head,look=Object.assign({},av,{head});
-  const shirt=av.top==='gi'?'#F4F7FA':WGEN[av.top]&&WGEN[av.top].slot==='top'?WGEN[av.top].c1:OUTFIT[av.outfit]||OUTFIT[0];
+  head=isBday()&&!head?'bdayhat':head;const look=Object.assign({},av,{head});
   const exRest=(av.extra||[]).filter(x=>!['shades','belt','football','dino','eyeblack'].includes(x)),arts={top:avatarSvg(look,'top'),face:avatarSvg(look,'face'),fringe:avatarSvg(look,'fringe')};
   if(look.style==='curly'||look.style==='afro')arts.back=avatarSvg(look,'back');
   if((av.extra||[]).includes('eyeblack'))arts.eb=avatarSvg(Object.assign({},look,{extra:['eyeblack']}),'ex');
   if(head&&!R3_HATS.includes(head))arts.hd=avatarSvg(look,'hd');
   if(exRest.length){arts.ex=avatarSvg(Object.assign({},look,{extra:exRest}),'ex');const cp=avatarSvg(Object.assign({},look,{extra:exRest}),'cape');if(cp&&/<(path|g|rect|circle|ellipse|polygon)/.test(cp.replace(/<defs>[\s\S]*?<\/defs>/,'')))arts.cape=cp}
-  const d={view:c.window||'day',wall:WALLC[c.wall]||WALLC.cloud,floor:c.floor||'wood',floorC:FLOORC[c.floor]||FLOORC.wood,door:DOORC[c.door]||DOORC.wood,bedframe:FRAMEC[c.bedframe]||FRAMEC.wood,desk:DESKC[c.desk]||DESKC.wood,rack:RACKC[c.rack]||RACKC.wood,
-    sheets:col('sheets')||'#0A7E8C',pillow:col('pillow')||'#F4F7FA',rug:col('rug')||'#0A7E8C',laundry:col('laundry')||'#9AA3AB',dresser:col('dresser')||'#B9854F',curtains:col('curtains')||'#3A7BD5',lamp:col('lamp')||'#0A7E8C',lampId:c.lamp||'basic',sheetsId:c.sheets,pillowId:c.pillow,rugId:c.rug,curtainsId:c.curtains,laundryId:c.laundry,beanbagId:on('beanbag'),
-    pack:on('pack')?col('pack'):'',deskA:on('deskA'),deskB:on('deskB'),globe:on('globe'),telescope:on('telescope'),beanbag:on('beanbag')?(BEANC[c.beanbag]||'#0A7E8C'):'',shelf:on('shelf'),lights:on('lights'),hoop:on('hoop'),posters,
-    tv:on('tv'),arcade:on('arcade'),floorA:on('floorA'),rack2:on('rack2'),
-    avatar:{skin:av.skin,hair:av.hair,style:av.style,outfit:av.outfit,bandc:av.bandc,head,top:av.top,extra:av.extra,shirt,shoe:OUTFIT[av.bandc]||OUTFIT[2],white:av.top==='gi',long:['jacket','gi','hoodie'].includes(av.top),bare:av.top==='runner',pro:['jersey','fbjersey'].includes(av.top),arts},pal:{SKIN,HAIR,OUTFIT}};
-  d.sprites=room3dSprites(c,av);
-  d.keyData=JSON.stringify([av,head,d.sprites.length,d.sprites.map(x=>x.svg.length)]);
-  return d;
+  return{skin:av.skin,hair:av.hair,style:av.style,outfit:av.outfit,bandc:av.bandc,head,top:av.top,extra:av.extra,shirt,shoe:OUTFIT[av.bandc]||OUTFIT[2],white:av.top==='gi',long:['jacket','gi','hoodie','xsweatr','xsweatg','elfsuit'].includes(av.top),bare:av.top==='runner',pro:['jersey','fbjersey','jagjersey'].includes(av.top),arts};
 }
 function mountRoom3d(){
   const card=document.querySelector('.roomcard');
   if(!card||!store.get('bl.room3d',true)||R3.fail){if(R3.inst){R3.inst.stop();if(R3.inst.canvas.parentNode)R3.inst.canvas.remove()}if(card)card.classList.remove('is3d');return}
   if(!R3.inst){
     if(R3.loading)return;R3.loading=true;
-    import('./room3d.js?v=r6-6').then(m=>{R3.inst=m.createRoom3D(card,{onTap:v=>{S.from='room';S.view='closet';render()}});if(!R3.inst)R3.fail=true;R3.loading=false;render()}).catch(e=>{R3.fail=true;R3.loading=false;render()});
+    import('./room3d.js?v=r7-1').then(m=>{R3.inst=m.createRoom3D(card,{drag:drag3d});if(!R3.inst)R3.fail=true;R3.loading=false;render()}).catch(e=>{R3.fail=true;R3.loading=false;render()});
     return;
   }
   R3.inst.setHost(card);card.classList.add('is3d');card.appendChild(R3.inst.canvas);
-  try{const k=JSON.stringify([getAv(),isBday()]);if(k!==R3.key){R3.key=k;R3.data=room3dData()}R3.inst.update(R3.data);R3.inst.resize();R3.inst.start()}catch(e){R3.fail=true;card.classList.remove('is3d');R3.inst.stop()}
+  try{R3.inst.arrange(!!S.arrange);R3.inst.update(room3dData());R3.inst.select(S.arrange?S.sel||null:null);R3.inst.resize();R3.inst.start()}catch(e){R3.fail=true;R3.err=String(e&&e.stack||e);card.classList.remove('is3d');R3.inst.stop()}
 }
 DECOR.push(mountRoom3d);
 
@@ -4796,8 +4681,8 @@ function missionHtml(){
   const item=(ok,l,v)=>`<button class="pbi ${ok?'ok':''}" data-act="nav" data-v="${v}"><i>${ok?'✓':''}</i>${l}</button>`;
   const rv=SCHOOL.map(s=>[s,reviewItems(s).length]).filter(x=>x[1]);
   return`<section class="playbook ${done?'done':''}"><div class="row between"><h3>Today's Mission</h3><span class="pill">${done?'Bonus won!':'+'+PLAYBOOK_BONUS+' bonus stars'}</span></div>
-  <div class="pbs">${item(set.has('math'),'Math','math')}${item(set.has('spell'),'Spelling','spell')}${item(set.has('es')||set.has('geo'),thu?'Spanish (×1.5 today)':'Spanish or Geography','es')}</div>
-  <p class="mute">${done?'All three finished today. Great work!':'Finish one session of each to score the bonus.'}${thu?' <b>Thursday: Spanish stars are worth 1.5 times as much today.</b>':''}</p>
+  <div class="pbs">${item(set.has('math'),'Math','math')}${item(set.has('spell'),'Spelling','spell')}${item(set.has('es')||set.has('geo'),'Spanish or Geography','es')}</div>
+  <p class="mute">${done?'All three finished today. Great work!':'Finish one session of each to score the bonus.'}${etNow().getMonth()===11&&etNow().getDate()<=24?(done?' <b>A present is waiting under your tree.</b>':' <b>A present appears under your tree too.</b>'):''}${thu?' <b>It is Spanish Thursday.</b>':''}</p>
   ${rv.length?`<div class="mrv"><span class="mute"><b>Review due:</b></span>${rv.map(([s,n])=>`<button class="chip" data-act="rvstart" data-v="${s}">${SUBNAME[s]} · ${n}</button>`).join('')}</div>`:'<p class="mute">Nothing due for review today.</p>'}
   <p class="mute">Each activity scores stars once a day. Playing it again is great practice, but it will not add stars.</p></section>`;
 }
@@ -4932,7 +4817,10 @@ function mergeProfile(p){
   const theirs=k=>prt[k]!==undefined?prt[k]:legacy,mine=k=>rt[k]!==undefined?rt[k]:mine0;
   const a=getAv(),pa=p.avatar||{},pr=pa.room||{};let ch=false;
   AV_KEYS.forEach(k=>{if(pa[k]!==undefined&&theirs('a.'+k)>mine('a.'+k)){a[k]=pa[k];rt['a.'+k]=theirs('a.'+k);ch=true}});
-  Object.keys(pr).forEach(k=>{if(k==='critters'||pr[k]===undefined)return;if(theirs('r.'+k)>mine('r.'+k)){a.room[k]=pr[k];rt['r.'+k]=theirs('r.'+k);ch=true}});
+  if(pr.put&&typeof pr.put==='object'){const put=Object.assign({},a.room.put||{}),ts=v=>Number(String(v).split('|')[5])||0;let moved=false;
+    Object.keys(pr.put).forEach(k=>{if(put[k]===undefined||ts(pr.put[k])>ts(put[k])){put[k]=pr.put[k];moved=true}});if(moved){a.room.put=put;ch=true}}
+  if(Array.isArray(pr.gifts)){const g=[...new Set([...(a.room.gifts||[]),...pr.gifts])];if(g.length!==(a.room.gifts||[]).length){a.room.gifts=g;ch=true}}
+  Object.keys(pr).forEach(k=>{if(k==='critters'||k==='put'||k==='gifts'||pr[k]===undefined)return;if(theirs('r.'+k)>mine('r.'+k)){a.room[k]=pr[k];rt['r.'+k]=theirs('r.'+k);ch=true}});
   const cr=[...new Set([...a.room.critters,...(Array.isArray(pr.critters)?pr.critters:[])])];
   if(cr.length!==a.room.critters.length){a.room.critters=cr;ch=true}
   if(Array.isArray(p.topics)&&p.topics.length&&theirs('topics')>mine('topics')){S.topics=p.topics;store.set('bl.topics',p.topics);rt.topics=theirs('topics');ch=true}
@@ -5180,6 +5068,13 @@ function r6act(a,v,d){
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
+</script>
+<script src="catalog.js?v=r7-1"></script>
+<script src="usmap.js?v=r7-1"></script>
+<script src="world.js?v=r7-1"></script>
+<script>
+DECOR.push(revealDecor);
+worldPointers();
 render();
 initDb();
 </script>

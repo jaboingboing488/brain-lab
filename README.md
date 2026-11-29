@@ -1,6 +1,6 @@
 # Brain Lab
 
-A practice and exam-simulator site for a 5th grader. One file, no build step. Apple-style iOS look with a space journey, closet and Football Club.
+A practice and exam-simulator site for a 5th grader. Static files, no build step. Apple-style iOS look with a football-field journey, closet, rooms and Football Club.
 
 - **Math**: pick one skill or play a mix. Modes: Smart Practice (leans toward long division and word problems until there is history), Guided Practice (hints and a second try), Practice Exam (20 questions, no hints, review screen, results only at the end; optional 3:00 timer per question, off by default)
 - **Skills**: number words to digits, thousands × hundreds, multi-digit multiplication, division word problems, division with remainders, mode, mean, median, range, adding unlike fractions, simplifying fractions, GCF, LCM, counting factors
@@ -14,13 +14,27 @@ A practice and exam-simulator site for a 5th grader. One file, no build step. Ap
 - Progress syncs through Firestore, and a copy stays in the browser so it works offline.
 
 ## What is inside
-- **Math, Spelling, Geography, Football Club** practice with hints, second tries and a parent area.
+- **Math, Spelling, Spanish, Geography, Football Club** practice with hints, second tries and a parent area. Geography has a real U.S. map colored by progress.
 - **Football field progress:** every 400 stars is a 100-yard drive (Preseason, Regular Season, Playoffs, Super Bowl, touchdown), with a scoreboard.
-- **My Room:** a bedroom Emmett decorates with prizes. The closet door opens the wardrobe (skin, hair, outfit and headband colors, shirts, hats, extras).
-- **Prizes take effort:** only the first 100 stars per day count (70 per subject), star costs climb steeply, and the best prizes need mastery, strong practice-exam scores or practice streaks.
-- **Geography:** the 50 state capitals (typing is the lead activity) plus a Florida corner.
+- **Rooms:** a bedroom plus seven more. A bonus room opens January 1, 2027; six others open about every 7,200 stars earned from November 29, 2026. Each new room has 12 prizes. After 50,000 new stars, a golden prize comes every 5,000.
+- **Moving things:** turn on "Move things" and drag anything, by touch or mouse. Things land on real surfaces; Emmett can stand, sit or lie down. Each prize is in one room or in the storage drawer.
+- **Christmas:** from the day after Thanksgiving to December 24, school stars win holiday things and school sessions win tree decorations. From December 1 to 24, each day with Today's Mission finished puts a wrapped present under the tree, opened from December 25. The tree comes down January 1.
+- **Prizes take effort:** star costs climb steeply, and the best prizes need mastery, strong practice-exam scores or practice streaks.
 - **Halloween:** an automatic seasonal theme from October 1 to November 2. Nothing to earn.
 - Team helmets use real team colors. Team logos load from ESPN's public image host; player lists come from ESPN depth charts (checked October 2026) and change during the season.
+
+## Stars
+
+n = right answers; an answer after a hint or second try counts half. One scored round per activity per day, at most 100 per session.
+
+| Activity | Stars |
+|---|---|
+| Math and spelling practice | n×2 + 4 |
+| Math and spelling tests | n×3 + 6 |
+| Spanish practice / test | n×3 + 6 / n×4 + 10 |
+| Geography | n + 3, plus 5 for a perfect game |
+
+Daily limits: 250 in all (math 100, spelling 100, Spanish 150, geography 70, football 70). Today's Mission bonus +25. Birthday stars count double.
 
 ## Florida fact sources
 Britannica, EBSCO, World Atlas, VisitFlorida, Wikipedia (St. Augustine, counties, Britton Hill, St. Johns River, Lake Okeechobee). Kennedy Space Center and Apollo 11 (July 16, 1969) are standard NASA history.
@@ -35,7 +49,11 @@ The family link looks like `https://jaboingboing488.github.io/brain-lab/#k=<secr
 
 | File | What it is |
 |---|---|
-| `index.html` | The whole app |
+| `index.html` | The app: practice, tests, parent area, sync |
+| `world.js` | Rooms, moving things, the storage drawer, Christmas, presents and the tree |
+| `catalog.js` | Room prizes, holiday things, presents and tree decorations (each drawn once for 3D and flat) |
+| `room3d.js`, `vendor/three/` | The 3D room (Three.js) |
+| `usmap.js` | State outlines: U.S. Census Bureau by way of us-atlas (ISC licence) |
 | `sw.js`, `manifest.webmanifest`, icons | Installable app and offline use |
 | `firestore.rules` | Security rules with the `__FAMILY_KEY__` placeholder. The ready-to-paste version is kept outside the repo. |
 | `tools/weekly-report.js` | Builds the weekly report and the monthly CSV for the Drive log |
@@ -49,6 +67,15 @@ The family link looks like `https://jaboingboing488.github.io/brain-lab/#k=<secr
 2. Create a Firebase project, add a Firestore database, register a web app, and paste its config into `FB_CONFIG` near the top of the script in `index.html`.
 3. Put the real family key in place of `__FAMILY_KEY__` in a private copy of `firestore.rules` and publish that copy in the Firebase console (Firestore Database → Rules). Never commit the private copy.
 4. Restrict the Firebase API key to the site's address in Google Cloud Console (Credentials → the browser key → Websites).
+
+## Releasing a change
+
+1. `python tests/run_checks.py` must pass.
+2. If any `.js` file changed, bump the version tag (`?v=r7-1`) in `index.html` and `tests/harness.py`, and the cache name in `sw.js`. A check fails if they differ.
+3. Commit and push to `main`. GitHub Pages publishes it and the checks run again on GitHub.
+4. To undo a release, `git revert` the commit and push. Never rewrite `main`.
+
+Database rules change only when `firestore.rules` changes; they are published by hand in the Firebase console. The change history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Monthly review (every 30 days)
 

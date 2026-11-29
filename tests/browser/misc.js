@@ -1,14 +1,14 @@
 const R=window.RESULT;R.fail=[];
-store.set('bl.birth',2015);S.home='iPad';
+store.set('bl.birth',2000);S.home='iPad';
 /* 365 prizes */
 R.prizes=prizeCount().total;if(R.prizes!==365)R.fail.push('prize total '+R.prizes);
-/* the birthday: December 17 is double stars and age 11, the week after is belated, then it quiets down */
+/* the birthday: December 17 is double stars and the age, the week after is belated, then it quiets down */
 const asOf=(y,m,d)=>{window.__NOW=new Date(y,m-1,d,12).getTime()};
-asOf(2026,12,17);R.bday=isBday();R.age=bdayAge();R.card=bdayCard().includes('11TH');
+asOf(2026,12,17);R.bday=isBday();R.age=bdayAge();R.card=bdayCard().includes('26TH');
 R.double=sessStars('math','play',10)===2*(10*2+4);
 asOf(2026,12,19);R.belated=bdayCard().includes('BELATED');
 asOf(2026,12,26);R.quiet=bdayCard()==='';
-if(!R.bday||R.age!==11||!R.card||!R.double||!R.belated||!R.quiet)R.fail.push('birthday '+JSON.stringify([R.bday,R.age,R.card,R.double,R.belated,R.quiet]));
+if(!R.bday||R.age!==26||!R.card||!R.double||!R.belated||!R.quiet)R.fail.push('birthday '+JSON.stringify([R.bday,R.age,R.card,R.double,R.belated,R.quiet]));
 /* touchdown kicks come from synced data: touchdowns earned minus kicks taken */
 asOf(2026,10,20);const now=nowMs(),DAY=86400000;S.sessions=[];
 for(let i=0;i<6;i++)S.sessions.push({id:'k'+i,ts:now-i*DAY,mode:'smart',total:1,correct:1,stars:100,items:[{t:'mean',ok:1,h:0}]});
