@@ -68,14 +68,9 @@ The family link looks like `https://jaboingboing488.github.io/brain-lab/#k=<secr
 3. Put the real family key in place of `__FAMILY_KEY__` in a private copy of `firestore.rules` and publish that copy in the Firebase console (Firestore Database → Rules). Never commit the private copy.
 4. Restrict the Firebase API key to the site's address in Google Cloud Console (Credentials → the browser key → Websites).
 
-## Releasing a change
+## Records and releasing
 
-1. `python tests/run_checks.py` must pass.
-2. If any `.js` file changed, bump the version tag (`?v=r7-1`) in `index.html` and `tests/harness.py`, and the cache name in `sw.js`. A check fails if they differ.
-3. Commit and push to `main`. GitHub Pages publishes it and the checks run again on GitHub.
-4. To undo a release, `git revert` the commit and push. Never rewrite `main`.
-
-Database rules change only when `firestore.rules` changes; they are published by hand in the Firebase console. The change history is in [CHANGELOG.md](CHANGELOG.md).
+Service records (configuration, changes, incidents, runbook, improvements) are in [docs/](docs/README.md). To release a change, follow the [runbook](docs/runbook.md).
 
 ## Monthly review (every 30 days)
 
