@@ -14,6 +14,7 @@ Database rule changes are published by the owner in the Firebase console and rec
 
 | ID | Date | Type | Change | Checked | Undo |
 |---|---|---|---|---|---|
+| CHG-013 | 2026-11-30 | Normal | Release r7-5. Calendar: one colored dot per subject, a legend underneath, a day opens when tapped. Math, spelling, Spanish and geography each open with their test; the spelling test is now called Spelling Practice Exam. The second (tile) map left the Geography screen. Map states are gray, purple or green with white letters | `python tests/run_checks.py`, screenshots with made-up data | Revert the release commit and push |
 | CHG-012 | 2026-11-29 | Normal | Database rules: only the family space is in use. Published by the owner in the console; the rule files here match | Local emulator, 52 cases; read-only check of the live database | Publish the previous rules file |
 | CHG-011 | 2026-11-29 | Standard | Release r7-4. Sign-in is in the Parent area only; the home screen box from r7-3 is removed, at the owner's request. Typing, Enter and the error code stay | `python tests/run_checks.py` | Revert the release commit and push |
 | CHG-010 | 2026-11-29 | Standard | Release r7-3. A device that is not signed in asks on the home screen, so nobody needs the parent area to sign in. Typing survives a redraw, Enter signs in, and an unknown sign-in problem shows its code | `python tests/run_checks.py` | Revert the release commit and push |

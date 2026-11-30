@@ -86,6 +86,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .mode .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
 .mode .ic svg{width:30px;height:30px}
 .mode.lead .ic{background:var(--accent);color:var(--accent-ink)}
+.mode.examtop{box-shadow:inset 0 0 0 3px var(--accent),var(--shadow)}.examtag{display:block;width:fit-content;margin-top:6px;padding:3px 10px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:.74rem}
 .mode h3{font-size:1.12rem}
 .mode span.d{color:var(--mute);font-size:.92rem;display:block}
 .mode .go{color:var(--mute);width:20px;height:20px}
@@ -277,17 +278,17 @@ textarea.txt{font:inherit;padding:12px 14px;border:0;border-radius:14px;backgrou
 .plist b{display:block;color:var(--accent);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
 .gmap{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}
 .gt{aspect-ratio:1;border-radius:7px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);font:800 .6rem var(--f-ui);display:grid;place-items:center;color:var(--mute);padding:0;min-width:0}
-.gt.empty{visibility:hidden}.gt.l{background:var(--accent-soft);color:var(--accent)}
+.gt.empty{visibility:hidden}.gt.l{background:var(--st-learn);color:#fff}
 .gt.m{background:var(--good-bg);color:var(--good);box-shadow:inset 0 0 0 1.5px var(--good)}
-.gt.hl{background:#FFB400;color:#0B2233}.gt.bad{background:var(--warn-bg);color:var(--warn);opacity:.7}.gt.ok{background:var(--good-bg);color:var(--good)}
+.gt.hl{background:var(--st-learn);color:#fff;box-shadow:0 0 0 3px var(--ink)}.gt.bad{background:var(--warn-bg);color:var(--warn);opacity:.7}.gt.ok{background:var(--good-bg);color:var(--good)}
 button.gt:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--accent)}
 .mini{max-width:360px;margin-inline:auto;width:100%}
 .flf{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:start}.flf span{font-size:1.6rem}.flf p{margin:0}
 .roomcard.arranging{outline:3px solid var(--gold);outline-offset:2px}.roomcard.arranging svg.roomsvg{touch-action:none;cursor:grab}.roomcard [data-obj].sel>g{filter:drop-shadow(0 0 3px #FFD84D) drop-shadow(0 0 3px #FFD84D)}
 .selbar{display:flex;flex-direction:column;gap:8px;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}.selbar .row{flex-wrap:wrap}
 .items.drawer .th,.items .th{display:grid;place-items:center;height:76px;width:100%;margin-bottom:6px;background:linear-gradient(#E7EEF6,#CBD8E6);border-radius:12px;overflow:hidden}.items .th svg{width:92%;height:92%}
-.usmap{width:100%;height:auto;display:block;margin-top:8px}.usmap .st{fill:var(--line);stroke:var(--card);stroke-width:1.4;cursor:pointer}.usmap .st.l{fill:var(--gold)}.usmap .st.m{fill:var(--good)}.usmap .st.sel{stroke:var(--accent);stroke-width:4}.usmap text{fill:var(--ink,#0B2233);font-weight:700;text-anchor:middle;pointer-events:none}
-.mapzoom .usmap{max-width:250px;margin-inline:auto}.mapinfo{display:flex;flex-direction:column;gap:2px;font-size:1.1rem;padding:8px 0}.maplegend{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;font-size:.85rem}.maplegend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}.maplegend i.n{background:var(--line)}.maplegend i.l{background:var(--gold)}.maplegend i.m{background:var(--good)}
+.usmap{width:100%;height:auto;display:block;margin-top:8px}.usmap .st{fill:var(--st-new);stroke:var(--card);stroke-width:1.4;cursor:pointer}.usmap .st.l{fill:var(--st-learn)}.usmap .st.m{fill:var(--st-done)}.usmap .st.sel{stroke:var(--accent);stroke-width:4}:root{--st-new:#5B6670;--st-learn:#6D3FC0;--st-done:#0F7A4F}.usmap text{fill:#fff;font-weight:700;text-anchor:middle;pointer-events:none}
+.mapzoom .usmap{max-width:250px;margin-inline:auto}.mapinfo{display:flex;flex-direction:column;gap:2px;font-size:1.1rem;padding:8px 0}.maplegend{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;font-size:.85rem}.maplegend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}.maplegend i.n{background:var(--st-new)}.maplegend i.l{background:var(--st-learn)}.maplegend i.m{background:var(--st-done)}
 .item.away{cursor:default}.item .movehere{margin-top:8px;width:100%;min-height:40px;padding:8px}.roomtabs .mystery{opacity:.6;font-style:italic}.giftbtn{background:linear-gradient(135deg,#C8102E,#E8590C);color:#fff}
 .surprise{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(4,10,24,.8);padding:20px}.surprise .card{max-width:420px;text-align:center}.surprise .door{font-size:3.4rem;display:block}
 .roomcard{border-radius:24px;overflow:hidden;box-shadow:var(--shadow);line-height:0;background:#E4ECF2}.roomcard svg{width:100%;height:auto;display:block}.roomcard.is3d{position:relative;background:#0B1626}.roomcard.is3d>svg{display:none}.roomcard canvas.r3d{display:block;width:100%;touch-action:pan-y;cursor:grab}
@@ -1298,7 +1299,7 @@ const SENT={
 };
 const SP_GAMES={
   cards:{name:'Look, Cover, Write',d:'Study a word, cover it, then write it from memory. The best way to learn a word.',ic:'cards',lead:1},
-  test:{name:'Practice Test',d:'Hear each word and a sentence, then type it. No hints, like the real test.',ic:'trophy'},
+  test:{name:'Spelling Practice Exam',d:'Hear each word and a sentence, then type it. No hints, like the real test.',ic:'trophy'},
   sent:{name:'Fill the Sentence',d:'Hear a sentence and type the missing word.',ic:'quote'},
   write:{name:'Write a Sentence',d:'Use the word in a sentence of your own.',ic:'pencil'},
   scramble:{name:'Unscramble',d:'Put the mixed-up letters in order.',ic:'shuffle'},
@@ -1583,9 +1584,9 @@ function spBadges(){
   return[
     {l:'W',n:'First Words',d:'Finish your first spelling activity',on:ss.length>=1},
     {l:'O',n:'On Fire',d:'Practice spelling on 3 different days',on:days>=3},
-    {l:'R',n:'Ready for Test Day',d:'Spell every word right on a Practice Test',on:ss.some(s=>gameOf(s)==='test'&&s.correct===s.total)},
+    {l:'R',n:'Ready for Test Day',d:'Spell every word right on a Spelling Practice Exam',on:ss.some(s=>gameOf(s)==='test'&&s.correct===s.total)},
     {l:'D',n:'Word Detective',d:'Find every word in a Word Hunt',on:ss.some(s=>gameOf(s)==='hunt'&&s.correct===s.total)},
-    {l:'S',n:'Super Speller',d:'Master 12 words by spelling them right on a Practice Test',on:mastered>=12}
+    {l:'S',n:'Super Speller',d:'Master 12 words by spelling them right on a Spelling Practice Exam',on:mastered>=12}
   ];
 }
 /* ---------- football club (extra, not schoolwork) ---------- */
@@ -1962,16 +1963,15 @@ function mathView(){
   const skill=k=>{const a=acc[k],p=a.n?Math.round(100*a.c/a.n):null;
     return`<button class="skill" data-act="skill" data-v="${k}"><b>${esc(TYPES[k].label)}</b><span class="track2"><span class="fill ${p!==null&&p<70?'low':''}" style="width:${p||0}%"></span></span><small>${p===null?'Not tried yet':p+'% right'} · Level ${mathLevel(k)}</small></button>`};
   return nav('Math')+`<div class="largehead"><h1>Math</h1><p class="mute">Pick one skill to practice, or play a mix.</p></div>
+  <section class="modes topexam">
+    ${examTop('start','exam','Practice Exam',`${examLen()} questions, no hints${timerOn()?`, ${fmtT(EXAM_SECS)} each`:''}. Match day!`,'Show what you know. Exam prizes are won here.')}
+    ${m('smart','rocket','Smart Practice',`${sessLen()} questions picked just for you. Hints help.`)}
+    ${m('guided','ball','Guided Practice',`${sessLen()} questions with hints and a second try.`)}
+  </section>
+  <section class="card"><h3>What should the mix include?</h3><div class="chips">${chips}</div><p class="mute">Smart Practice and Guided Practice use these topics. The Practice Exam always uses the same mix as the real test.</p></section>
   ${subjHero('math')}${counterHtml('math')}${braceletHtml('math')}
   <div class="sect">Practice one skill</div>
   ${SKILL_SECTIONS.map(([t,ks])=>`<div class="sect" style="padding-top:0;color:var(--accent)">${t}</div><section class="skills">${ks.map(skill).join('')}</section>`).join('')}
-  <div class="sect">Mixed practice</div>
-  <section class="card"><h3>What should the mix include?</h3><div class="chips">${chips}</div><p class="mute">Smart Practice and Guided Practice use these topics. The Practice Exam always uses the same mix as the real test.</p></section>
-  <section class="modes">
-    ${m('smart','rocket','Smart Practice',`${sessLen()} questions picked just for you. Hints help.`,true)}
-    ${m('guided','ball','Guided Practice',`${sessLen()} questions with hints and a second try.`)}
-    ${m('exam','trophy','Practice Exam',`${examLen()} questions, no hints${timerOn()?`, ${fmtT(EXAM_SECS)} each`:''}. Match day!`)}
-  </section>
   ${tabbar('math')}`;
 }
 
@@ -2056,6 +2056,8 @@ function resultsView(){
 }
 
 
+/* only a test proves mastery, so each subject screen opens with its test */
+const examTop=(act,v,title,desc,tag,off)=>`<button class="mode lead examtop" data-act="${act}" data-v="${v}" ${off?'disabled':''}><span class="ic">${ICON.trophy}</span><span><h3>${title}</h3><span class="d">${desc}</span><span class="examtag">${tag}</span></span>${ICON.next}</button>`;
 /* ---------- spelling screens ---------- */
 const wprog=ws=>{const st=wordStats();return ws.filter(w=>wordLevel(st[w])==='m').length};
 function spellView(){
@@ -2064,10 +2066,11 @@ function spellView(){
     return`<button class="skill" data-act="lesson" data-v="${esc(l.id)}"><b>${esc(l.name)}</b><span class="track2"><span class="fill" style="width:${p}%"></span></span><small>${esc(l.note||'')} · ${m} of ${l.words.length} mastered</small></button>`};
   const custom=customLists(),cur=lists.find(l=>l.id===S.splist)||LESSONS[0];
   return nav('Spelling')+`<div class="largehead"><h1>Spelling</h1><p class="mute">Each lesson teaches one pattern. Then you write the words from memory, because writing the letters is the part that makes spelling stick.</p></div>
+  <section class="modes topexam">${examTop('spgame','test',SP_GAMES.test.name,`Words from <b>${esc(cur.name)}</b>: ${wprog(cur.words)} of ${cur.words.length} mastered. Hear each word, then type it. No hints.`,'Only this exam masters a word.')}<p class="mute" style="padding-inline:6px">To be tested on other words, pick a different lesson below.</p></section>
   ${subjHero('spell')}${counterHtml('spell')}${braceletHtml('spell')}
   <div class="sect">Spelling games</div>
   <p class="mute" style="padding-inline:6px">All the games use the words from <b>${esc(cur.name)}</b>. Pick a different lesson below to change the words.</p>
-  <section class="modes">${Object.entries(SP_GAMES).map(([k,g])=>`<button class="mode ${g.lead?'lead':''}" data-act="spgame" data-v="${k}"><span class="ic">${ICON[g.ic]}</span><span><h3>${g.name}</h3><span class="d">${g.d}</span></span>${ICON.next}</button>`).join('')}</section>
+  <section class="modes">${Object.entries(SP_GAMES).filter(([k])=>k!=='test').map(([k,g])=>`<button class="mode ${g.lead?'lead':''}" data-act="spgame" data-v="${k}"><span class="ic">${ICON[g.ic]}</span><span><h3>${g.name}</h3><span class="d">${g.d}</span></span>${ICON.next}</button>`).join('')}</section>
   <div class="sect">Lessons</div>
   <section class="skills">${LESSONS.map(card).join('')}</section>
   ${custom.length?`<div class="sect">My lists</div><section class="skills">${custom.map(card).join('')}</section>`:''}
@@ -2076,7 +2079,6 @@ function spellView(){
     <button class="mode" data-act="lesson" data-v="tricky"><span class="ic">${ICON.pencil}</span><span><h3>Tricky words</h3><span class="d">Words that need more practice, picked from everything you have tried.</span></span>${ICON.next}</button>
     <button class="mode" data-act="lesson" data-v="all"><span class="ic">${ICON.shuffle}</span><span><h3>Mix of all words</h3><span class="d">${allWords().length} words from every lesson.</span></span>${ICON.next}</button>
   </section>
-  <p class="mute" style="padding-inline:6px">A word is mastered when you spell it right on an official Practice Test. Games and practice help you learn, but only the test proves it.</p>
   ${tabbar('spell')}`;
 }
 function lessonView(){
@@ -2091,13 +2093,14 @@ function lessonView(){
   const rule=L.rule?`<section class="card"><h3>The rule</h3>${L.rule.map(p=>`<p>${esc(p)}</p>`).join('')}<section class="spark"><b>Memory trick</b><p>${esc(L.tip)}</p></section></section>`:'';
   const top=`<div class="navbar"><button class="back" data-act="nav" data-v="spell">${ICON.chev}Spelling</button><span class="mid">${esc(L.name)}</span><span style="min-width:64px"></span></div>`;
   return top+`<div class="largehead"><h1>${esc(L.name)}</h1><p class="mute">${esc(L.note||'')}</p></div>
+  <section class="modes topexam">${examTop('spstart','test',SP_GAMES.test.name,`${m} of ${words.length} words mastered. Hear each word, then type it. No hints.`,'Only this exam masters a word.',!words.length)}</section>
   ${rule}
   <section class="card"><div class="row between"><h3>Words in this lesson</h3><span class="pill">${m} of ${words.length} mastered</span></div>
     <p class="mute">Tap a word to hear it. The bold letters are the tricky part to watch.</p>
     <div class="wchips">${chips}</div>
     <div class="legend"><span><i style="background:var(--line)"></i>New</span><span><i style="background:var(--warn)"></i>Tricky</span><span><i style="background:var(--gold)"></i>Learning</span><span><i style="background:var(--good)"></i>Mastered</span></div></section>
   <div class="sect">Practice by writing</div>
-  <section class="modes">${Object.entries(SP_GAMES).map(([k,g])=>game(k,g)).join('')}</section>
+  <section class="modes">${Object.entries(SP_GAMES).filter(([k])=>k!=='test').map(([k,g])=>game(k,g)).join('')}</section>
   ${tabbar('spell')}`;
 }
 function customListsCard(){
@@ -2496,18 +2499,16 @@ function tileMap(opts){
   return`<div class="gmap" role="group" aria-label="Map of the United States, one tile per state">${cells.join('')}</div>`;
 }
 function geoView(){
-  const m=geoMastered().length,reg=S.geoRegion||'all';
+  const reg=S.geoRegion||'all';
   const gm=k=>{const g=GEO_GAMES[k];return`<button class="mode ${g.lead?'lead':''}" data-act="gstart" data-v="${k}"><span class="ic">${ICON[g.ic]}</span><span><h3>${g.name}</h3><span class="d">${g.d}</span></span>${ICON.next}</button>`};
   const chips=['all',...Object.keys(REGIONS)].map(k=>`<button class="${reg===k?'on':''}" data-act="gregion" data-v="${k}">${k==='all'?'All 50':REGIONS[k]}</button>`).join('');
   return nav('Geography')+`<div class="largehead"><h1>Geography</h1><p class="mute">Learn the 50 state capitals. Writing the capital yourself is the best way to remember how it is spelled.</p></div>
+  <section class="modes topexam">${examTop('gstart','gtest',GEO_GAMES.gtest.name,`${Math.min(10,STATES.filter(s=>reg==='all'||s.r===reg).length)} capitals from <b>${reg==='all'?'all 50 states':'the '+REGIONS[reg]}</b> to write, no hints, one try each.`,'Only this test masters a state.')}</section>
+  <div class="sect">Pick a region for the test and the games</div><div class="seg wrap">${chips}</div>
   ${subjHero('geo')}${counterHtml('geo')}${mapCard()}
-  <section class="card"><div class="row between"><h3>Your map</h3><span class="pill">${m} of 50 mastered</span></div>${tileMap()}
-    <p class="mute">Green tiles are mastered (passed on a Capitals Test). Blue tiles are in progress.</p></section>
+  <p class="mute" style="padding-inline:6px">A state turns green when you pass it on the Capitals Test.</p>
   <div class="sect">Our home state</div>
   <section class="modes"><button class="mode" data-act="flfacts"><span class="ic">${ICON.sun}</span><span><h3>Florida Fast Facts</h3><span class="d">${FL_FACTS.length} things to know about the Sunshine State.</span></span>${ICON.next}</button>${gm('fl')}</section>
-  <div class="sect">Pick a region</div><div class="seg wrap">${chips}</div>
-  <div class="sect">Official test</div>
-  <section class="modes">${gm('gtest')}</section>
   <div class="sect">Games</div>
   <section class="modes">${['wcap','wstate','map','pcap','pstate'].map(gm).join('')}
     <button class="mode" data-act="gstudy"><span class="ic">${ICON.cards}</span><span><h3>Flash Cards</h3><span class="d">Flip through the states and capitals. No score, just learn.</span></span>${ICON.next}</button></section>
@@ -3134,7 +3135,7 @@ function spellProgress(){
   const tricky=allWords().filter(w=>lvl(w)==='t');
   const bar=(label,p,right,low)=>`<div class="bar"><span>${label}</span><span class="track2"><span class="fill ${low?'low':''}" style="width:${p}%"></span></span><span class="num">${right}</span></div>`;
   return`<section class="card"><h3>Score history</h3>${chart(ss)}</section>
-  <section class="card"><h3>Words mastered</h3><p class="mute">Mastered means spelled right on an official Practice Test.</p>
+  <section class="card"><h3>Words mastered</h3><p class="mute">Mastered means spelled right on a Spelling Practice Exam.</p>
   ${lists.map(l=>{const m=l.words.filter(w=>lvl(w)==='m').length,t=l.words.filter(w=>lvl(w)==='n').length;return bar(esc(l.name),Math.round(100*m/l.words.length),m+'/'+l.words.length)+(t===l.words.length?'':'')}).join('')}</section>
   <section class="card"><h3>Words that need work</h3>${tricky.length?`<div class="wchips">${tricky.map(w=>{const a=st[w];return`<span class="wchip"><i class="t"></i>${esc(w)} <span class="mute num">${a.filter(x=>x.ok&&!x.h).length}/${a.length}</span></span>`}).join('')}</div><p class="mute">The numbers show clean tries out of all tries. The Tricky words list on the Spelling page practices these.</p>`:'<p class="mute">No tricky words right now.</p>'}</section>
   <section class="card"><h3>Clean tries by activity</h3>${byGame.map(x=>bar(esc(SP_GAMES[x.k].name),Math.round(100*x.c/x.n),Math.round(100*x.c/x.n)+'%',x.c/x.n<.7)).join('')}</section>
@@ -3426,7 +3427,7 @@ function act(a,v,d){
 }
 
 ICON.es='<svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="currentColor"/><text x="12" y="13.4" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="-apple-system,Inter,sans-serif">Ñ</text></svg>';
-const SUBTAG={math:['Math pays double','×2','A right answer on the first try, with no hint, earns about 2 stars. A hint or a second try earns half. Each activity scores once a day, and a practice exam can pay up to 66.'],spell:['Spelling pays double','×2','A right answer on the first try, with no hint, earns about 2 stars. A hint or a second try earns half. Each activity scores once a day, and the Practice Test can pay up to 66.'],geo:['Geography stars','×1','A right answer on the first try, with no hint, earns 1 star, and a perfect game adds 5. A hint or a second try earns half. Each activity scores once a day.']};
+const SUBTAG={math:['Math pays double','×2','A right answer on the first try, with no hint, earns about 2 stars. A hint or a second try earns half. Each activity scores once a day, and a practice exam can pay up to 66.'],spell:['Spelling pays double','×2','A right answer on the first try, with no hint, earns about 2 stars. A hint or a second try earns half. Each activity scores once a day, and the Spelling Practice Exam can pay up to 66.'],geo:['Geography stars','×1','A right answer on the first try, with no hint, earns 1 star, and a perfect game adds 5. A hint or a second try earns half. Each activity scores once a day.']};
 function subjHero(sub){
   const t=SUBTAG[sub],col=SUBCOL[sub];
   return`<section class="pagehero" style="--c1:${col[0]};--c2:${col[1]}"><div><b>${t[0]}</b><span>${t[2]}</span></div><div class="x">${t[1]}</div></section>`;
@@ -3576,10 +3577,11 @@ function esView(){
     return`<button class="skill ${(S.eslesson||ES_LESSONS[0].id)===l.id?'cur':''}" data-act="eslesson" data-v="${l.id}"><b>${esc(l.name)}</b><span class="track2"><span class="fill" style="width:${p}%"></span></span><small>${esc(l.note)} · ${mm} of ${l.words.length} mastered</small></button>`};
   const gm=([k,g])=>`<button class="mode ${g.lead?'lead':''}" data-act="esgame" data-v="${k}"><span class="ic">${ICON[g.ic]}</span><span><h3>${g.name}</h3><span class="d">${g.d}</span></span>${ICON.next}</button>`;
   return nav('Spanish')+`<div class="largehead"><h1>Spanish <small class="hola">¡Hola!</small></h1><p class="mute">Spanish class is on Thursdays. Practice here and earn the most stars and yards of any subject.</p></div>
+  <section class="modes topexam">${examTop('esgame','test',ES_GAMES.test.name,`${examLen()} mixed questions on <b>${esc(cur)}</b>, no hints.`,'Only this test masters a word. It pays the most stars.')}</section>
   <section class="esbanner ${thu?'thu':''}"><div><b>${thu?'¡Hoy es jueves! Spanish day':'Spanish pays the most stars'}</b><span>A clean right answer earns about 3 stars, and 4 on the Spanish Test. A hint or a second try earns half. Each activity scores once a day.</span></div><div class="x">×3</div></section>
   ${counterHtml('es')}
   <section class="card"><div class="row between"><h3>Your words</h3><span class="pill">${m} of ${ES_ALL.length} mastered</span></div><p class="mute">Mastered means right on a Spanish Test. All the games use the words from <b>${esc(cur)}</b>. Pick a different set below.</p></section>
-  <div class="sect">Games</div><section class="modes">${Object.entries(ES_GAMES).map(gm).join('')}
+  <div class="sect">Games</div><section class="modes">${Object.entries(ES_GAMES).filter(([k])=>k!=='test').map(gm).join('')}
     <button class="mode" data-act="esstudy"><span class="ic">${ICON.cards}</span><span><h3>Flash Cards</h3><span class="d">Flip, listen and learn the words. No score.</span></span>${ICON.next}</button></section>
   <div class="sect">Lessons</div><section class="skills">${ES_LESSONS.map(lcard).join('')}</section>
   <div class="sect">Mixed practice</div><section class="skills">
@@ -4331,15 +4333,15 @@ const R6CSS=`
 .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .calgrid .dow{font-size:.7rem;font-weight:800;color:var(--mute);text-align:center;text-transform:uppercase;letter-spacing:.06em}
 .calgrid .dow.thu{color:#E5412D}
-.cd{position:relative;min-height:52px;border-radius:12px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:700;font-size:.86rem}
+.cd{position:relative;min-width:0;color:var(--ink);font-family:inherit;min-height:52px;border-radius:12px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:700;font-size:.86rem}
 .cd.blank{background:none;box-shadow:none}
 .cd.thu{box-shadow:inset 0 0 0 1.5px rgba(229,65,45,.5)}
-.cd.today{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.cd.today{background:var(--accent-soft);box-shadow:inset 0 0 0 2.5px var(--accent)}.cd.sel{outline:3px solid var(--ink);outline-offset:-1px}
 .cd .em{font-size:1rem;line-height:1}
-.cd .dots{display:flex;gap:2px;margin-top:auto}.cd .dots i{width:6px;height:6px;border-radius:50%;background:var(--good)}
-.cd.today .dots i{background:#fff}
+.cd .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:auto;min-height:7px}.cd .dots i{width:7px;height:7px;border-radius:50%}
 .cd.fut{opacity:.8}
-.callegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--mute);font-weight:600}
+.callegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--mute);font-weight:700}.callegend span{display:inline-flex;align-items:center;gap:5px}.callegend i{width:10px;height:10px;border-radius:50%;display:inline-block}.callegend i.thukey{border-radius:3px;box-shadow:inset 0 0 0 2px #E5412D}
+.calday{padding-top:10px;border-top:1px solid var(--line)}.calday ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}.calevh{min-width:0!important}.calev .calevh{display:block}
 .calev{display:flex;flex-direction:column;gap:6px;font-size:.92rem}
 .calev div{display:flex;gap:8px;align-items:center}.calev b{min-width:3.4em}
 `;
@@ -4492,25 +4494,41 @@ function holidaysOfMonth(y,m){
   if(m===11)out.set(17,{n:'Emmett’s birthday',em:'🎂'});
   return out;
 }
+/* one color for each subject: the dots on a day and the legend underneath use the same list */
+const CALDOT=[['math','Math','#2F8FE8'],['spell','Spelling','#D0439E'],['es','Spanish','#F0642D'],['geo','Geography','#1FA971'],['nfl','Football','#B7791F']];
+const calKey=(y,m,d)=>y+'-'+(m+1)+'-'+d;
+function practiceByDay(){
+  const out=new Map();
+  S.sessions.forEach(s=>{const sub=subjOf(s);if(sub==='nfl'&&!fbOn())return;const d=etDate(s.ts),k=calKey(d.getFullYear(),d.getMonth(),d.getDate());
+    const e=out.get(k)||out.set(k,{subs:new Set(),n:0,stars:0}).get(k);e.subs.add(sub);e.n++;e.stars+=s.stars||0});
+  return out;
+}
 function calendarHtml(){
   const now=etNow(),off=S.calOff||0,first=new Date(now.getFullYear(),now.getMonth()+off,1),y=first.getFullYear(),m=first.getMonth();
   const dim=new Date(y,m+1,0).getDate(),lead=first.getDay(),cur=y===now.getFullYear()&&m===now.getMonth();
-  const did={};S.sessions.forEach(s=>{if(subjOf(s)==='nfl')return;const d=etDate(s.ts);if(d.getFullYear()===y&&d.getMonth()===m)did[d.getDate()]=(did[d.getDate()]||0)+1});
-  const hol=holidaysOfMonth(y,m);
+  const pd=practiceByDay(),hol=holidaysOfMonth(y,m),todayKey=calKey(now.getFullYear(),now.getMonth(),now.getDate()),sel=S.calSel||todayKey;
+  const shown=CALDOT.filter(([k])=>k!=='nfl'||fbOn());
   let cells='';
   for(let i=0;i<lead;i++)cells+='<div class="cd blank"></div>';
   for(let d=1;d<=dim;d++){
-    const dow=(lead+d-1)%7,h=hol.get(d),today=cur&&d===now.getDate();
-    const dots=Math.min(3,did[d]||0);
-    cells+=`<div class="cd ${dow===4?'thu':''} ${today?'today':''}" ${h?`title="${esc(h.n)}"`:''} aria-label="${MONTHS[m]} ${d}${h?', '+esc(h.n):''}${did[d]?', '+did[d]+' session'+(did[d]>1?'s':''):''}"><span>${d}</span>${h?`<span class="em">${h.em}</span>`:''}${dots?`<span class="dots">${'<i></i>'.repeat(dots)}</span>`:''}</div>`;
+    const dow=(lead+d-1)%7,h=hol.get(d),today=cur&&d===now.getDate(),k=calKey(y,m,d),p=pd.get(k),did=p?shown.filter(([sub])=>p.subs.has(sub)):[];
+    cells+=`<button class="cd ${dow===4?'thu':''} ${today?'today':''} ${k===sel?'sel':''}" data-act="calday" data-v="${k}" ${h?`title="${esc(h.n)}"`:''} aria-pressed="${k===sel}" aria-label="${MONTHS[m]} ${d}${h?', '+esc(h.n):''}${did.length?', practiced '+did.map(x=>x[1]).join(', '):''}"><span>${d}</span>${h?`<span class="em">${h.em}</span>`:''}<span class="dots">${did.map(([sub,,c])=>`<i data-s="${sub}" style="background:${c}"></i>`).join('')}</span></button>`;
   }
+  const legend=shown.map(([,n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')+'<span><i class="thukey"></i>Thursday: Spanish class</span>';
+  const [sy,sm1,sd]=sel.split('-').map(Number),sm=sm1-1,sday=new Date(sy,sm,sd),sh=holidaysOfMonth(sy,sm).get(sd),sp_=pd.get(sel),past=sday<=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const lines=[];
+  if(sh)lines.push(`<li><b>${sh.em} ${esc(sh.n)}</b></li>`);
+  if(sday.getDay()===4)lines.push('<li>Spanish class day</li>');
+  if(sp_)lines.push(`<li>Practiced ${shown.filter(([k])=>sp_.subs.has(k)).map(x=>x[1]).join(', ')}: ${sp_.n} session${sp_.n>1?'s':''} and ${sp_.stars} stars</li>`);
+  else if(past)lines.push('<li class="mute">No practice this day.</li>');
+  else if(!lines.length)lines.push('<li class="mute">Nothing planned.</li>');
   const evs=[...hol.entries()].sort((a,b)=>a[0]-b[0]).map(([d,h])=>`<div><b>${MONTHS[m].slice(0,3)} ${d}</b><span>${h.em} ${esc(h.n)}</span></div>`).join('');
-  const thu=[];for(let d=1;d<=dim;d++)if((lead+d-1)%7===4)thu.push(d);
   return`<section class="card cal"><div class="calhead"><button data-act="calmo" data-v="-1" aria-label="Previous month">‹</button><h3>${MONTHS[m]} ${y}</h3><button data-act="calmo" data-v="1" aria-label="Next month">›</button></div>
   <div class="calgrid">${DOWS.map((c,i)=>`<div class="dow ${i===4?'thu':''}">${c}</div>`).join('')}${cells}</div>
-  <div class="callegend"><span>● a day you practiced</span><span style="color:#E5412D">▭ Thursday: Spanish class</span></div>
-  ${evs?`<div class="calev">${evs}</div>`:''}
-  ${off?`<div class="row"><button class="btn quiet" data-act="calmo" data-v="0">Back to this month</button></div>`:''}</section>`;
+  <div class="callegend">${legend}</div>
+  <div class="calday" aria-live="polite"><b>${MONTHS[sm]} ${sd}</b><ul>${lines.join('')}</ul></div>
+  ${evs?`<div class="calev"><b class="calevh">Holidays this month</b>${evs}</div>`:''}
+  ${off||sel!==todayKey?`<div class="row"><button class="btn quiet" data-act="calmo" data-v="0">Back to today</button></div>`:''}</section>`;
 }
 
 /* ----- the calendar on the bedroom wall ----- */
@@ -4654,7 +4672,7 @@ function makeQL(type,fmt,level){
 const DECOR=[];
 function decorate(){
   const sub={math:'math',spell:'spell',es:'es',geo:'geo'}[S.view];
-  if(sub){const h=document.querySelector('.largehead');if(h&&!document.querySelector('.rvcard'))h.insertAdjacentHTML('afterend',reviewCard(sub))}
+  if(sub){const h=document.querySelector('.topexam')||document.querySelector('.largehead');if(h&&!document.querySelector('.rvcard'))h.insertAdjacentHTML('afterend',reviewCard(sub))}
   const done=todayActs();
   const key=(a,v)=>a==='spgame'||a==='spstart'?'spell:'+v:a==='gstart'?'geo:'+v:a==='esgame'?'es:'+v:a==='start'?'math:'+v:a==='skill'?'math:skill-'+v:null;
   document.querySelectorAll('[data-act="spgame"],[data-act="spstart"],[data-act="gstart"],[data-act="esgame"],[data-act="start"],[data-act="skill"]').forEach(el=>{
@@ -4685,7 +4703,7 @@ function mountRoom3d(){
   if(!card||!store.get('bl.room3d',true)||R3.fail){if(R3.inst){R3.inst.stop();if(R3.inst.canvas.parentNode)R3.inst.canvas.remove()}if(card)card.classList.remove('is3d');return}
   if(!R3.inst){
     if(R3.loading)return;R3.loading=true;
-    import('./room3d.js?v=r7-4').then(m=>{R3.inst=m.createRoom3D(card,{drag:drag3d});if(!R3.inst)R3.fail=true;R3.loading=false;render()}).catch(e=>{R3.fail=true;R3.loading=false;render()});
+    import('./room3d.js?v=r7-5').then(m=>{R3.inst=m.createRoom3D(card,{drag:drag3d});if(!R3.inst)R3.fail=true;R3.loading=false;render()}).catch(e=>{R3.fail=true;R3.loading=false;render()});
     return;
   }
   R3.inst.setHost(card);card.classList.add('is3d');card.appendChild(R3.inst.canvas);
@@ -5153,7 +5171,8 @@ function r6act(a,v,d){
     case'famcopy':try{navigator.clipboard.writeText(famUrl()).then(()=>{S.famMsg='Copied.';render()}).catch(()=>{S.famShow=true;S.famMsg='Copy it from here.';render()})}catch(e){S.famShow=true;render()}return true;
     case'csv':download(v==='sessions'?'brain-lab-sessions.csv':'brain-lab-answers.csv',v==='sessions'?csvSessions():csvItems());return true;
     case'setbirth':{const y=(document.getElementById('birthY')||{value:''}).value.trim();if(/^(19|20)\d{2}$/.test(y)){store.set('bl.birth',Number(y));touchProfile();S.famMsg='Saved.'}else S.famMsg='Enter a 4-digit year.';render();return true}
-    case'calmo':S.calOff=v==='0'?0:(S.calOff||0)+Number(v);render();return true;
+    case'calmo':S.calOff=v==='0'?0:(S.calOff||0)+Number(v);if(v==='0')S.calSel=null;render();return true;
+    case'calday':S.calSel=v;render();return true;
   }
   return false;
 }
@@ -5161,9 +5180,9 @@ function r6act(a,v,d){
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 </script>
-<script src="catalog.js?v=r7-4"></script>
-<script src="usmap.js?v=r7-4"></script>
-<script src="world.js?v=r7-4"></script>
+<script src="catalog.js?v=r7-5"></script>
+<script src="usmap.js?v=r7-5"></script>
+<script src="world.js?v=r7-5"></script>
 <script>
 if(typeof worldPointers!=='function'||typeof CAT==='undefined'||typeof usMap!=='function'){
   document.getElementById('app').innerHTML='<section class="card" style="margin:24px"><h2>One more step</h2><p>Part of the lab did not load. Connect to the internet, then reload this page. Your practice is saved.</p></section>';

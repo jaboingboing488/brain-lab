@@ -201,3 +201,13 @@ This file is public, so it holds no last names, school, teacher, grades or perso
 |---|---|
 | All upkeep on the owner's computer; other devices only sign in | Built, sandbox-checked |
 | Sign-in only inside the Parent area, none on the home screen | Built, sandbox-checked |
+
+## Calendar, tests on top, map (November 29, 2026)
+
+| Request | Status |
+|---|---|
+| Calendar works like the other calendar the owner likes: a legend at the bottom and a colored dot for each subject | Built, sandbox-checked |
+| Practice Exam, Smart Practice and Guided Practice at the top of Math; every subject opens with its test | Built, sandbox-checked |
+| A spelling exam that is easy to find | Built: Spelling Practice Exam at the top of Spelling and of each lesson |
+| Remove the second map in Geography | Built: the tile map card is gone from that screen |
+| State colors: not yellow, letters easy to read | Built: gray, purple and green with white letters, checked in light and dark |

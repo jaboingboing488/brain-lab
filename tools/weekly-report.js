@@ -41,7 +41,7 @@ function fetchProfile(key){
   try{const d=JSON.parse(curl([base(key)+'/profile/emmett']));const o={};for(const k in(d.fields||{}))o[k]=dec(d.fields[k]);return o}catch(e){return{}}
 }
 const SUBJ={math:'Math',spell:'Spelling',es:'Spanish',geo:'Geography',nfl:'Football'};
-const SPN={cards:'Look, Cover, Write',test:'Practice Test',sent:'Fill the Sentence',write:'Write a Sentence',scramble:'Unscramble',fill:'Complete the Word',hunt:'Word Hunt',spot:'Spot the Right Spelling',review:'Spaced review'};
+const SPN={cards:'Look, Cover, Write',test:'Spelling Practice Exam',sent:'Fill the Sentence',write:'Write a Sentence',scramble:'Unscramble',fill:'Complete the Word',hunt:'Word Hunt',spot:'Spot the Right Spelling',review:'Spaced review'};
 const ESN={es2en:'Pick the English',en2es:'Pick the Spanish',listen:'Listen and pick',type:'Type the Spanish',tiles:'Letter tiles',test:'Spanish Test',review:'Spaced review'};
 const GN={gtest:'Capitals Test',wcap:'Write the Capital',wstate:'Write the State',map:'Find the State',pcap:'Pick the Capital',pstate:'Pick the State',fl:'Florida Quiz',review:'Spaced review'};
 const NN={quiz:'Game Day Quiz',draft:'Division Draft',rules:'Rookie Rules'};

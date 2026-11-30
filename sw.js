@@ -1,5 +1,5 @@
 /* Brain Lab service worker: keeps the app working with no connection. The newest page is used whenever the network is there. */
-const V='r7-4';
+const V='r7-5';
 const CACHE='brainlab-'+V;
 /* the page asks for its scripts with the version on the end, so that is what is kept for offline use */
 const SCRIPTS=['room3d.js','catalog.js','usmap.js','world.js'].map(f=>f+'?v='+V);

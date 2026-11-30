@@ -8,6 +8,7 @@
 | INC-002 | 2026-10-17 | A few test sessions were written to the live history | Local test runs reached the database | Same as INC-001 | Cause fixed. Removal of the sessions is not recorded |
 | INC-003 | 2026-11-12 to 13 | New 3D changes did not show; the old room appeared | The offline cache served the old script | A version tag on every script, and a check that the tags match | Resolved |
 | INC-004 | 2026-11-29 | The first scheduled nightly backup failed. No data was lost or changed | A stored setting the job needs had been changed after its last good run | Setting restored; backup and weekly report run by hand and passed | Resolved |
+| INC-005 | 2026-11-29 | A weekly data pull started by hand failed at its save step. No data was lost or changed | It was started together with the backup, which saved first | Run again by itself; it passed | Resolved. On 2026-11-29 the weekly job was changed to start from the newest copy and to fetch before saving. Tested locally; first scheduled run with the change is 2026-12-06 |
 
 ## Known problems
 

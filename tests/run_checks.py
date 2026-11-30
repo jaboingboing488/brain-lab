@@ -57,6 +57,7 @@ runs = [
   ('prizes, birthday, kicks, rules shape', 'misc.js', ['--now', NOW]),
   ('home order: affirmation under the mission card', 'home_order.js', ['--now', NOW]),
   ('family card', 'family_card.js', ['--now', NOW]),
+  ('calendar dots, tests on top, one readable map', 'calendar_exams_map.js', ['--now', '2026-11-29T18:00:00-05:00']),
   ('offline practice is uploaded later', 'sync_upload.js', ['--now', NOW, '--seed', os.path.join(S, 'linked.json')]),
   ('whole history, in pages, late uploads', 'history.js', ['--now', NOW, '--seed', os.path.join(S, 'linked.json')]),
   ('won prizes stay won', 'relock.js', ['--now', NOW]),
