@@ -1921,7 +1921,7 @@ function homePicker(){
   <div class="row">${["Dad's home","Mom's home","iPad"].map(h=>`<button class="btn tint" data-act="sethome" data-v="${esc(h)}">${esc(h)}</button>`).join('')}</div></section>`;
 }
 function homeView(){
-  const home=nav("Emmett's Brain Lab",S.home?`<button class="pill" data-act="rehome">${esc(S.home)}</button>`:'')+(needSignIn()?signCard(true):'');
+  const home=nav("Emmett's Brain Lab",S.home?`<button class="pill" data-act="rehome">${esc(S.home)}</button>`:'');
   if(!S.home||S.view==='pickhome')return home+homePicker()+tabbar('home');
   const st=stats(),av=getAv(),last=S.sessions[0];
   const dr=drive(st.stars);
@@ -4685,7 +4685,7 @@ function mountRoom3d(){
   if(!card||!store.get('bl.room3d',true)||R3.fail){if(R3.inst){R3.inst.stop();if(R3.inst.canvas.parentNode)R3.inst.canvas.remove()}if(card)card.classList.remove('is3d');return}
   if(!R3.inst){
     if(R3.loading)return;R3.loading=true;
-    import('./room3d.js?v=r7-3').then(m=>{R3.inst=m.createRoom3D(card,{drag:drag3d});if(!R3.inst)R3.fail=true;R3.loading=false;render()}).catch(e=>{R3.fail=true;R3.loading=false;render()});
+    import('./room3d.js?v=r7-4').then(m=>{R3.inst=m.createRoom3D(card,{drag:drag3d});if(!R3.inst)R3.fail=true;R3.loading=false;render()}).catch(e=>{R3.fail=true;R3.loading=false;render()});
     return;
   }
   R3.inst.setHost(card);card.classList.add('is3d');card.appendChild(R3.inst.canvas);
@@ -4798,7 +4798,6 @@ async function initDb(){
   if(sessCache.size){dbSessions=[...sessCache.values()];refreshSessions();if(S.view!=='run'&&S.view!=='sprun')render()}
   try{db=await loadFirestore()}catch(e){db=null}
   if(!db){S.sync='local';render();return}
-  if(needSignIn()&&S.view!=='run'&&S.view!=='sprun')render();
   try{
     initProfileSync();
     let last=0;try{last=(await Promise.race([IDB.getMeta('fullDay'),new Promise(r=>setTimeout(()=>r(0),1500))]))||0}catch(e){}
@@ -4951,14 +4950,13 @@ function download(name,text){
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){}
 }
 const SIGN_ERR={'auth/invalid-credential':'That email or password is not right.','auth/wrong-password':'That email or password is not right.','auth/user-not-found':'That email or password is not right.','auth/invalid-email':'That is not an email address.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/operation-not-allowed':'Email sign-in is not switched on in Firebase yet.','auth/network-request-failed':'No connection. Try again when online.'};
-const needSignIn=()=>!!(FAM&&db&&db.canSignIn&&db.user&&!db.user());
-function signCard(front){
+function signCard(){
   if(!FAM)return'';
   const who=db&&db.user?db.user():'',ready=db&&db.canSignIn;
-  return`<section class="card" id="signcard"><h3>${front?'Grown-ups: sign in once':'Family sign-in'}</h3>
+  return`<section class="card" id="signcard"><h3>Family sign-in</h3>
   ${S.sync==='signin'?'<div class="fb try">This device has to sign in before it can sync. Practice is still saved here and will be sent after you sign in.</div>':''}
   ${who?`<p class="mute">Signed in as <b>${esc(who)}</b>. This device stays signed in.</p><div class="row"><button class="btn quiet" data-act="famout">Sign out</button></div>`
-  :ready?`<p class="mute">${front?'A parent signs in one time on this device. This box then goes away.':'Sign in once on each phone, iPad and computer with the family account.'} The password is not saved in the page or in the code.</p>
+  :ready?`<p class="mute">Sign in once on each phone, iPad and computer with the family account. The password is not saved in the page or in the code.</p>
   <label class="row">Email <input class="txt" id="signEmail" type="email" autocomplete="username" style="flex:1;min-width:200px"></label>
   <label class="row">Password <input class="txt" id="signPass" type="password" autocomplete="current-password" style="flex:1;min-width:200px"></label>
   <div class="row"><button class="btn" data-act="famsign">Sign in</button></div>`
@@ -5163,9 +5161,9 @@ function r6act(a,v,d){
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 </script>
-<script src="catalog.js?v=r7-3"></script>
-<script src="usmap.js?v=r7-3"></script>
-<script src="world.js?v=r7-3"></script>
+<script src="catalog.js?v=r7-4"></script>
+<script src="usmap.js?v=r7-4"></script>
+<script src="world.js?v=r7-4"></script>
 <script>
 if(typeof worldPointers!=='function'||typeof CAT==='undefined'||typeof usMap!=='function'){
   document.getElementById('app').innerHTML='<section class="card" style="margin:24px"><h2>One more step</h2><p>Part of the lab did not load. Connect to the internet, then reload this page. Your practice is saved.</p></section>';

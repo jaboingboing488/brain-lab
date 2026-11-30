@@ -84,6 +84,7 @@ need(allows.length>=8&&allows.every(a=>/family\(\)|if false/.test(a)),'every per
 need(locked.includes('request.auth.uid in [__FAMILY_UIDS__]')&&locked.includes('__FAMILY_KEY__'),'placeholders, not real values');
 const strip=t=>t.replace(/\/\/[^\n]*/g,'').replace(/function family\(\)[^\n]*\n/,'').replace(/family\(\) && /g,'').replace(/if family\(\)/g,'if true').replace(/\s+/g,'');
 need(strip(locked)===strip(open_),'the checks on what may be written are unchanged');
+[open_,locked].forEach(t=>['sessions','profile'].forEach(c=>need(new RegExp('match /'+c+'/\\{id\\} \\{\\s*allow read, write: if false;\\s*\\}').test(t),'nothing outside the family space can be read: '+c)));
 
 /* the helper writes the ready-to-paste rules outside the repository and prints no secret */
 const fake=path.join(tmp,'proj');fs.mkdirSync(path.join(fake,'repo','tools'),{recursive:true});fs.mkdirSync(path.join(fake,'private'));

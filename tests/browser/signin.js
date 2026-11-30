@@ -22,19 +22,20 @@ need(document.getElementById('app').textContent.includes('That email or password
 need(!Object.keys(localStorage).some(k=>String(localStorage.getItem(k)).includes('wrong')),'the password is never stored by the page');
 const csp=document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
 need(csp.includes('identitytoolkit.googleapis.com')&&csp.includes('securetoken.googleapis.com'),'the page may reach the sign-in service');
-/* a device that is not signed in asks on the home screen: no PIN, no menus */
+/* sign-in lives in the Parent area only */
 let who='';db={canSignIn:true,user:()=>who,signIn:async(e,p)=>{calls.push([e,p]);throw Object.assign(new Error('x'),{code:'auth/app-not-authorized'})}};
-S.signMsg='';S.unlocked=false;S.view='home';render();
 const box=()=>document.getElementById('signPass'),mail=()=>document.getElementById('signEmail');
-need(!!box()&&!!mail(),'the sign-in box is on the home screen');need(document.getElementById('app').textContent.includes('Grown-ups: sign in once'),'it says who it is for');
-need(document.querySelectorAll('#signPass').length===1,'only one sign-in box');
+S.signMsg='';S.unlocked=false;
+for(const v of ['home','math','room','more']){S.view=v;render();need(!box()&&!mail(),'no sign-in box outside the Parent area: '+v)}
+S.view='parent';S.unlocked=true;S.tab='settings';render();
+need(document.querySelectorAll('#signPass').length===1,'one sign-in box in Settings');
 mail().value='second@example.com';box().value='typed-secret';box().focus();render();
 need(mail().value==='second@example.com'&&box().value==='typed-secret'&&document.activeElement===box(),'a redraw keeps what is being typed');
 box().dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await wait(100);
 need(calls.length===2&&calls[1][0]==='second@example.com','Enter signs in');
 need(document.getElementById('app').textContent.includes('(auth/app-not-authorized)'),'an unknown problem shows its code');
-need(!Object.keys(localStorage).some(k=>String(localStorage.getItem(k)).includes('typed-secret')),'the password is never stored by the home screen');
-who='second@example.com';render();need(!box(),'the box goes away once signed in');
+need(!Object.keys(localStorage).some(k=>String(localStorage.getItem(k)).includes('typed-secret')),'the password is never stored');
+who='second@example.com';render();need(!box()&&document.getElementById('app').textContent.includes('Signed in as'),'once signed in the form is replaced');
 /* without sign-in available, nothing about syncing changes */
-db={canSignIn:false,user:()=>''};S.sync='live';S.view='home';render();need(!document.getElementById('signEmail'),'no home box when sign-in is unavailable');
+db={canSignIn:false,user:()=>''};S.sync='live';
 S.view='parent';S.unlocked=true;render();need(!document.getElementById('signEmail'),'no form when sign-in is unavailable');

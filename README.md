@@ -43,7 +43,7 @@ Britannica, EBSCO, World Atlas, VisitFlorida, Wikipedia (St. Augustine, counties
 
 Nothing identifying is in this repo: no last name, school, teacher, grades or birth year (the birth year lives in the private profile and arrives through the family link). Practice history and the profile are saved under a long secret path in Firestore, `fam/<secret>/...`. Only devices opened through the family link know the secret, and the real key is not in this repo (`firestore.rules` holds the placeholder `__FAMILY_KEY__`).
 
-The family link looks like `https://jaboingboing488.github.io/brain-lab/#k=<secret>&b=<birth year>`. Open it once on each device. On an iPad Home Screen app, paste it in Parent area > Settings > "Link this device". The old open `sessions` and `profile` collections are read-only until the one-time move into the family space is done; then delete them in the Firebase console.
+The family link looks like `https://jaboingboing488.github.io/brain-lab/#k=<secret>&b=<birth year>`. Open it once on each device. On an iPad Home Screen app, paste it in Parent area > Settings > "Link this device". Only the family space is used; the rules refuse everything else.
 
 ## Files
 

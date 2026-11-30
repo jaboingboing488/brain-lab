@@ -32,7 +32,7 @@ Once a day: the published site must match the repository (this repo) and the bac
 Skipping a step stops syncing on that device or job until it is done. Practice is kept on the device meanwhile.
 1. Firebase console > Authentication: enable **Email/Password**. Add a user for each adult who needs access, each with a long password used nowhere else. Copy each **User UID**.
 2. Google Cloud console > Credentials > the web API key. Under allowed websites, include `https://jaboingboing488.github.io` (the page sends no referrer, so only the bare address is checked) and `https://jaboingboing488.github.io/*` (the data jobs). For password reset links, also `https://brain-lab-b0e8c.firebaseapp.com/*`. If APIs are restricted, allow **Identity Toolkit API** and **Token Service API**.
-3. On every device: type the email and password in the **Grown-ups: sign in once** box on the home screen (or Parent area > Settings). Nothing else is done on that device.
+3. On every device: **Parent area > Settings > Family sign-in**, type the email and password, tap **Sign in**. The parent PIN opens the Parent area (a device with no PIN asks to set one). Nothing else is done on that device.
 4. In the data repository, use **New repository secret** to add `FAMILY_EMAIL` and `FAMILY_PASSWORD` (leave `FAMILY_KEY` as it is), then run both jobs by hand and see them pass.
 5. `python tools/make-signin-rules.py <User UID> [<User UID> ...]`, naming every account that should have access. Paste the file it names into Firestore > Rules. Try a read in the Rules Playground, then **Publish**.
 6. Check that every device says **Synced**, and run both jobs again.

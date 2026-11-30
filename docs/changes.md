@@ -14,6 +14,8 @@ Database rule changes are published by the owner in the Firebase console and rec
 
 | ID | Date | Type | Change | Checked | Undo |
 |---|---|---|---|---|---|
+| CHG-012 | 2026-11-29 | Normal | Database rules: only the family space is in use. Published by the owner in the console; the rule files here match | Local emulator, 52 cases; read-only check of the live database | Publish the previous rules file |
+| CHG-011 | 2026-11-29 | Standard | Release r7-4. Sign-in is in the Parent area only; the home screen box from r7-3 is removed, at the owner's request. Typing, Enter and the error code stay | `python tests/run_checks.py` | Revert the release commit and push |
 | CHG-010 | 2026-11-29 | Standard | Release r7-3. A device that is not signed in asks on the home screen, so nobody needs the parent area to sign in. Typing survives a redraw, Enter signs in, and an unknown sign-in problem shows its code | `python tests/run_checks.py` | Revert the release commit and push |
 | CHG-009 | 2026-11-28 | Standard | The locked database rules can list more than one family account. No change to the site or to the published rules | `python tests/run_checks.py` | Revert the commit |
 | CHG-008 | 2026-11-28 | Normal | Release r7-2. Fixes PRB-006 to PRB-012 (offline start, saved practice, kept prizes, two devices, long history, late uploads, speed and 3D memory). Optional family sign-in with locked database rules kept ready. Nightly backup, restore tool and daily health check. No database rule change in this release | `python tests/run_checks.py`, including a new test for each fix; the new tests fail on r7-1 | Revert the release commit and push |

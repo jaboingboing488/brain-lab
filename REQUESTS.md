@@ -200,3 +200,4 @@ This file is public, so it holds no last names, school, teacher, grades or perso
 | Request | Status |
 |---|---|
 | All upkeep on the owner's computer; other devices only sign in | Built, sandbox-checked |
+| Sign-in only inside the Parent area, none on the home screen | Built, sandbox-checked |

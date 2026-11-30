@@ -51,5 +51,10 @@ await initDb();await new Promise(r=>setTimeout(r,400));
 R.second={since:cloud.sinceCalls[0],sinceAgeDays:Math.round((now-cloud.sinceCalls[0])/DAY),sessions:S.sessions.length};
 if(!(cloud.sinceCalls[0]>0))R.fail.push('second visit should be a delta read');
 if(S.sessions.length<R.idb)R.fail.push('history lost');
+// the earlier location is closed: syncing carries on
+loadFirestore=(prev=>async()=>Object.assign(await prev(),{oldSessions:async()=>{throw Object.assign(new Error('closed'),{code:'permission-denied'})}}))(loadFirestore);
+store.set('bl.mig',false);window.__MIGRATING=false;sessCache=new Map();dbSessions=null;
+await initDb();await new Promise(r=>setTimeout(r,400));
+if(S.sync!=='live'||!S.sessions.some(s=>s.id==='n1'))R.fail.push('a closed earlier location stopped syncing: '+S.sync);
 // kicks from synced data
 R.kick={pending:tdPending()};

@@ -55,15 +55,12 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // The old open locations: readable only until the one-time move into the family space is done.
-    // Nothing can be written there any more. Delete these two collections in the console after the move.
+    // The earlier locations are closed. Only the family space above is used.
     match /sessions/{id} {
-      allow read: if true;
-      allow write: if false;
+      allow read, write: if false;
     }
     match /profile/{id} {
-      allow read: if true;
-      allow write: if false;
+      allow read, write: if false;
     }
 
     match /{other=**} { allow read, write: if false; }
