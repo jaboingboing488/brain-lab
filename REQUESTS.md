@@ -17,7 +17,7 @@ This file is public, so it holds no last names, school, teacher, grades or perso
 | Progress syncs between Dad's home, Mom's home and the iPad, with a local copy if sync fails | Built; sync pill checked on the live site earlier |
 | Separate from any other site (own repo, own Firebase project, no links) | Built |
 | Named "Brain Lab" (not "Math Lab"), display name "Emmett" | Built |
-| No-password entry, parent PIN stored only on the device | Built |
+| No-password entry for practice; parent PIN stored only on the device | Replaced December 2, 2026: the Parent area now opens with email and password |
 | Public repo with no identifying information | Built |
 | Firestore rules saved in the repo: add-only, validated fields, no update/delete | Built; published by the owner |
 | Locations to choose from: Dad's home, Mom's home, iPad | Built |
@@ -211,3 +211,10 @@ This file is public, so it holds no last names, school, teacher, grades or perso
 | A spelling exam that is easy to find | Built: Spelling Practice Exam at the top of Spelling and of each lesson |
 | Remove the second map in Geography | Built: the tile map card is gone from that screen |
 | State colors: not yellow, letters easy to read | Built: gray, purple and green with white letters, checked in light and dark |
+
+## Parent sign-in (December 2, 2026)
+
+| Request | Status |
+|---|---|
+| Remove the parent PIN; the only way into the Parent area is email and password | Built, sandbox-checked |
+| A phone that has never had the family link can sign in | Built, sandbox-checked; needs one sign-in on a connected device first |

@@ -63,6 +63,7 @@ runs = [
   ('won prizes stay won', 'relock.js', ['--now', NOW]),
   ('two devices agree and stop writing', 'two_devices.js', ['--now', NOW]),
   ('family sign-in', 'signin.js', ['--now', NOW, '--seed', os.path.join(S, 'linked.json')]),
+  ('a new device needs only email and password', 'newdevice.js', ['--now', NOW]),
   ('speed with a long history', 'speed.js', ['--now', NOW]),
   ('3D memory stays level', 'gpu.js', ['--now', '2026-11-29T12:00:00-05:00', '--size', '820x900']),
   ('rooms, drawer, surfaces, Christmas and presents', 'rooms.js', ['--now', '2026-12-03T20:00:00-05:00']),

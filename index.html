@@ -716,14 +716,15 @@ const isRight=(q,v)=>norm(v)!==''&&norm(v)===norm(q.ans);
 /* ---------- state ---------- */
 const S={
   sessions:[],
-  settings:Object.assign({pin:null,examLen:20,examTimer:false,sessLen:15,goal:80},store.get('bl.settings',{})),
+  settings:Object.assign({examLen:20,examTimer:false,sessLen:15,goal:80},store.get('bl.settings',{})),
   home:store.get('bl.home',null),
-  view:'home',tab:'progress',unlocked:false,pinErr:false,psub:'math',from:'home',
+  view:'home',tab:'progress',unlocked:false,psub:'math',from:'home',
   topics:store.get('bl.topics',['num','div','data','frac']),
   splist:store.get('bl.splist','silent'),huntClues:false,
   sync:'local'
 };
 let run=null,sp=null,db=null;
+delete S.settings.pin;/* the parent PIN was replaced by the family sign-in */
 const pending=new Set(store.get('bl.pending',[]));
 S.sessions=store.get('bl.sessions',[]);
 let dbSessions=null;
@@ -3074,14 +3075,7 @@ function arcadeArt(id){
 /* parent area */
 function parentView(){
   const head=nav('Parent area')+`<div class="largehead"><h1>Parent area</h1></div>`;
-  if(!S.settings.pin){
-    return head+`<section class="card"><h3>Set a parent PIN</h3><p class="mute">Choose 4 to 8 digits. It is saved on this device only and never uploaded. Set it on each computer or iPad.</p><div class="row"><input class="txt" id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="New parent PIN" style="width:150px"><button class="btn" data-act="setpin">Save PIN</button></div>
-    ${S.pinErr?'<div class="fb try">The PIN must be 4 to 8 digits.</div>':''}</section>`+tabbar('parent');
-  }
-  if(!S.unlocked){
-    return head+`<section class="card"><h3>Enter parent PIN</h3><div class="row"><input class="txt" id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Parent PIN" style="width:150px"><button class="btn" data-act="unlock">Open</button></div>
-    ${S.pinErr?'<div class="fb try">That PIN is not right. Try again.</div>':''}</section>`+tabbar('parent');
-  }
+  if(!S.unlocked)return head+parentGate()+tabbar('parent');
   const seg=`<div class="seg">${[['progress','Progress'],['log','Practice log'],['settings','Settings']].map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('')}</div>`;
   const sub=S.tab==='progress'?`<div class="seg wrap">${[['math','Math'],['spell','Spelling'],['es','Spanish'],['geo','Geography'],['fb','Football']].map(([k,l])=>`<button class="${S.psub===k?'on':''}" data-act="psub" data-v="${k}">${l}</button>`).join('')}</div>`:'';
   return head+seg+sub+(S.tab==='progress'?(S.psub==='fb'?fbProgress():S.psub==='es'?esProgress():S.psub==='spell'?spellProgress():S.psub==='geo'?geoProgress():progressTab()):S.tab==='log'?logTab():settingsTab())+tabbar('parent');
@@ -3119,9 +3113,8 @@ function settingsTab(){
   <label class="row">Accuracy goal <select id="goal">${opt([70,75,80,85,90],Number(S.settings.goal)||80)}</select> %</label>
   <label class="row">Exam timer <select id="examTimer"><option value="off" ${timerOn()?'':'selected'}>Off (no pressure)</option><option value="on" ${timerOn()?'selected':''}>${fmtT(EXAM_SECS)} per question</option></select></label>
   <label class="row">Football Club <select id="fbOn"><option value="on" ${fbOn()?'selected':''}>Show (extra, just for fun)</option><option value="off" ${fbOn()?'':'selected'}>Hide</option></select></label>
-  <label class="row">New parent PIN <input class="txt" id="newPin" type="password" inputmode="numeric" maxlength="8" placeholder="leave blank to keep" style="width:200px"></label>
   <div class="row"><button class="btn" data-act="saveSettings">Save settings</button><span id="saved" class="mute"></span></div>
-  <p class="mute">The PIN, lengths, goal, timer and Football Club switch are saved on this device only (the PIN is never uploaded). Set them the same on each computer or iPad. Progress, the avatar and closet, and the math topics sync between homes.</p></section>`+customListsCard();
+  <p class="mute">The lengths, goal, timer and Football Club switch are saved on this device only. Set them the same on each computer or iPad. Progress, the avatar and closet, and the math topics sync between homes.</p></section>`+customListsCard();
 }
 
 function spellProgress(){
@@ -3217,7 +3210,6 @@ function renderNow(){
   if(!CELE_VIEWS.includes(S.view))S.bump=null;
   const a=document.getElementById('ans')||document.getElementById('spin')||document.getElementById('gans')||document.getElementById('gcopy')||document.getElementById('esans')||document.getElementById('escopy');
   if(a&&!a.disabled)a.focus({preventScroll:true});
-  const p=document.getElementById('pin');if(p)p.focus({preventScroll:true});
   kept.forEach(([i,v,f])=>{const e=document.getElementById(i);if(e){e.value=v;if(f)e.focus({preventScroll:true})}});
 }
 function finish(){
@@ -3296,7 +3288,6 @@ document.addEventListener('keydown',e=>{
   if(e.target.id==='gans'&&geo){e.preventDefault();geoSubmit(e.target.value);return}
   if(e.target.id==='gcopy'&&geo){e.preventDefault();const b=document.getElementById('gnextbtn');if(b&&!b.disabled)act('gnext');return}
   if(e.target.id==='ans'&&run){e.preventDefault();if(run.mode==='exam')act('next');else guidedSubmit(e.target.value)}
-  if(e.target.id==='pin')act(S.settings.pin?'unlock':'setpin');
   if(e.target.id==='signEmail'||e.target.id==='signPass'){e.preventDefault();act('famsign')}
 });
 document.addEventListener('click',e=>{
@@ -3395,21 +3386,17 @@ function act(a,v,d){
       if(S.splist===v){S.splist=LESSONS[0].id;store.set('bl.splist',S.splist)}
       touchProfile();
       render();break;
-    case'nav':S.view=v;if(v!=='parent'){S.unlocked=false}S.pinErr=false;render();break;
+    case'nav':S.view=v;if(v!=='parent'){S.unlocked=false}S.signMsg='';render();break;
     case'av':setAv(d.k,v);break;
     case'tab':S.tab=v;render();break;
-    case'setpin':{const el=document.getElementById('pin');if(el&&/^\d{4,8}$/.test(el.value)){S.settings.pin=el.value;store.set('bl.settings',S.settings);S.unlocked=true;S.pinErr=false}else S.pinErr=true;render();break}
-    case'unlock':{const el=document.getElementById('pin');if(el&&el.value===String(S.settings.pin)){S.unlocked=true;S.pinErr=false}else S.pinErr=true;render();break}
     case'saveSettings':{
-      const np=document.getElementById('newPin').value.trim();
       S.settings.examLen=Number(document.getElementById('examLen').value);
       S.settings.sessLen=Number(document.getElementById('sessLen').value);
       S.settings.goal=Number(document.getElementById('goal').value);
       S.settings.examTimer=document.getElementById('examTimer').value==='on';
       S.settings.football=document.getElementById('fbOn').value!=='off';
-      if(/^\d{4,8}$/.test(np))S.settings.pin=np;
       store.set('bl.settings',S.settings);
-      render();const s=document.getElementById('saved');if(s)s.textContent=np&&!/^\d{4,8}$/.test(np)?'Saved. PIN must be 4 to 8 digits, so it was not changed.':'Saved.';break}
+      render();const s=document.getElementById('saved');if(s)s.textContent='Saved.';break}
     case'pick':
       if(r.mode==='exam'){r.answers[r.i]=v;render()}else guidedSubmit(v);break;
     case'check':{const el=document.getElementById('ans');guidedSubmit(el?el.value:'');break}
@@ -4703,7 +4690,7 @@ function mountRoom3d(){
   if(!card||!store.get('bl.room3d',true)||R3.fail){if(R3.inst){R3.inst.stop();if(R3.inst.canvas.parentNode)R3.inst.canvas.remove()}if(card)card.classList.remove('is3d');return}
   if(!R3.inst){
     if(R3.loading)return;R3.loading=true;
-    import('./room3d.js?v=r7-5').then(m=>{R3.inst=m.createRoom3D(card,{drag:drag3d});if(!R3.inst)R3.fail=true;R3.loading=false;render()}).catch(e=>{R3.fail=true;R3.loading=false;render()});
+    import('./room3d.js?v=r7-6').then(m=>{R3.inst=m.createRoom3D(card,{drag:drag3d});if(!R3.inst)R3.fail=true;R3.loading=false;render()}).catch(e=>{R3.fail=true;R3.loading=false;render()});
     return;
   }
   R3.inst.setHost(card);card.classList.add('is3d');card.appendChild(R3.inst.canvas);
@@ -4737,22 +4724,40 @@ const famUrl=()=>location.origin+location.pathname+'#k='+FAM+(birthYear()?'&b='+
 
 /* Firebase web config (public by design; the API key is restricted to this site in Google Cloud Console). */
 const FB_CONFIG={apiKey:"AIzaSyD6D8wWi_da8IdeQ7FVxvdoNC0n5Ezm3wQ",authDomain:"brain-lab-b0e8c.firebaseapp.com",projectId:"brain-lab-b0e8c",storageBucket:"brain-lab-b0e8c.firebasestorage.app",messagingSenderId:"866143565838",appId:"1:866143565838:web:bcd2ee26cb82241e55a45f"};
-async function loadFirestore(){
-  /* automated browsers (tests, screenshots) can never reach the real family data */
-  if(window.__NODB||navigator.webdriver||/HeadlessChrome/i.test(navigator.userAgent))throw new Error('sync is off in test browsers');
-  const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
-  const [A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js')]);
-  const app=A.initializeApp(FB_CONFIG);
-  /* if the sign-in part cannot load, sync carries on as before */
+const FB_SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+/* automated browsers (tests, screenshots) can never reach the real family data */
+function guardTests(){if(window.__NODB||navigator.webdriver||/HeadlessChrome/i.test(navigator.userAgent))throw new Error('sync is off in test browsers')}
+/* the family key travels with the signed-in account, so email and password are all a new device needs */
+const famTag=k=>'https://brain-lab.invalid/family#k='+k;
+const famFrom=t=>{const m=/#k=([A-Za-z0-9]{12,48})$/.exec(t||'');return m?m[1]:''};
+async function loadAuth(app){
   let U=null,auth=null;
-  try{U=await import(B+'firebase-auth.js');auth=U.initializeAuth(app,{persistence:[U.indexedDBLocalPersistence,U.browserLocalPersistence]});
+  try{U=await import(FB_SDK+'firebase-auth.js');auth=U.initializeAuth(app,{persistence:[U.indexedDBLocalPersistence,U.browserLocalPersistence]});
     await new Promise(r=>{const off=U.onAuthStateChanged(auth,()=>{r();setTimeout(()=>off(),0)});setTimeout(r,4000)})}catch(e){auth=null}
-  const fs=F.getFirestore(app),sp=['fam',FAM],all=F.collection(fs,...sp,'sessions');
+  const me=()=>auth&&auth.currentUser;
   return{
     canSignIn:!!auth,
-    user:()=>auth&&auth.currentUser?auth.currentUser.email:'',
+    user:()=>me()?me().email:'',
     signIn:(email,pass)=>U.signInWithEmailAndPassword(auth,email,pass),
     signOut:()=>U.signOut(auth),
+    familyKey:()=>famFrom(me()&&me().photoURL),
+    saveFamily:k=>U.updateProfile(me(),{photoURL:famTag(k)})
+  };
+}
+/* a device with no family link loads sign-in only: no database */
+async function loadSignIn(){
+  guardTests();
+  const A=await import(FB_SDK+'firebase-app.js');
+  return loadAuth(A.initializeApp(FB_CONFIG));
+}
+async function loadFirestore(){
+  guardTests();
+  const [A,F]=await Promise.all([import(FB_SDK+'firebase-app.js'),import(FB_SDK+'firebase-firestore.js')]);
+  const app=A.initializeApp(FB_CONFIG);
+  /* if the sign-in part cannot load, sync carries on as before */
+  const signing=await loadAuth(app);
+  const fs=F.getFirestore(app),sp=['fam',FAM],all=F.collection(fs,...sp,'sessions');
+  return Object.assign(signing,{
     fetchPage:(after,size)=>F.getDocsFromServer(F.query(all,F.orderBy('ts','desc'),...(after?[F.startAfter(after)]:[]),F.limit(size))).then(q=>q.docs),
     since:(ts,ok,err)=>F.onSnapshot(F.query(all,F.where('ts','>=',ts),F.orderBy('ts','desc')),ok,err),
     save:s=>F.setDoc(F.doc(fs,...sp,'sessions',s.id),s),
@@ -4760,7 +4765,7 @@ async function loadFirestore(){
     saveProfile:p=>F.setDoc(F.doc(fs,...sp,'profile','emmett'),p),
     oldSessions:()=>F.getDocs(F.collection(fs,'sessions')),
     oldProfile:()=>F.getDoc(F.doc(fs,'profile','emmett'))
-  };
+  });
 }
 
 /* ----- the full history lives on the device (IndexedDB), so only the last week is read from the cloud on each visit ----- */
@@ -4808,14 +4813,21 @@ function takeDocs(docs){
 }
 function syncFail(e){S.sync=e&&e.code==='permission-denied'?'signin':'local';render()}
 async function initDb(){
-  if(!FAM){S.sync='unlinked';render();return}
+  if(!FAM){
+    S.sync='unlinked';render();
+    try{SIGNER=await loadSignIn()}catch(e){SIGNER=null}
+    S.signReady=true;if(S.view==='parent')render();
+    return;
+  }
   let cached=[];try{cached=(await Promise.race([IDB.all(),new Promise(r=>setTimeout(()=>r([]),2500))]))||[]}catch(e){}
   sessCache=new Map(cached.map(s=>[s.id,s]));
   /* everything this device has saved is part of its history, even what the database has never seen */
   store.get('bl.sessions',[]).forEach(s=>{if(!sessCache.has(s.id))sessCache.set(s.id,s)});
   if(sessCache.size){dbSessions=[...sessCache.values()];refreshSessions();if(S.view!=='run'&&S.view!=='sprun')render()}
   try{db=await loadFirestore()}catch(e){db=null}
+  S.signReady=true;
   if(!db){S.sync='local';render();return}
+  if(S.view==='parent')render();
   try{
     initProfileSync();
     let last=0;try{last=(await Promise.race([IDB.getMeta('fullDay'),new Promise(r=>setTimeout(()=>r(0),1500))]))||0}catch(e){}
@@ -4829,7 +4841,7 @@ async function initDb(){
     }
     const maxTs=[...sessCache.values()].reduce((m,s)=>Math.max(m,s.ts),0);
     db.since(Math.max(0,maxTs-WEEK),snap=>{
-      S.sync='live';takeDocs(snap.docs);uploadMissing(false);migrateOld();
+      S.sync='live';takeDocs(snap.docs);uploadMissing(false);migrateOld();shareFamily();
       if(S.view!=='run'&&S.view!=='sprun')render();
     },syncFail);
   }catch(e){syncFail(e)}
@@ -4968,29 +4980,71 @@ function download(name,text){
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){}
 }
 const SIGN_ERR={'auth/invalid-credential':'That email or password is not right.','auth/wrong-password':'That email or password is not right.','auth/user-not-found':'That email or password is not right.','auth/invalid-email':'That is not an email address.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/operation-not-allowed':'Email sign-in is not switched on in Firebase yet.','auth/network-request-failed':'No connection. Try again when online.'};
+/* sign-in works on a linked device (through the database) and on a new one (sign-in only) */
+let SIGNER=null;
+const signer=()=>db||SIGNER;
+let reloadPage=()=>location.reload();
+function signForm(){
+  const a=signer();
+  if(!a||!a.canSignIn)return`<p class="mute">${S.signReady?'Signing in needs an internet connection. Connect, then reload this page.':'Getting sign-in ready…'}</p>`;
+  return`<label class="row">Email <input class="txt" id="signEmail" type="email" autocomplete="username" style="flex:1;min-width:200px" value="${esc(a.user()||'')}"></label>
+  <label class="row">Password <input class="txt" id="signPass" type="password" autocomplete="current-password" style="flex:1;min-width:200px"></label>
+  <div class="row"><button class="btn" data-act="famsign">Sign in</button></div>`;
+}
+const signNote=()=>S.signMsg?`<p class="mute" role="status">${esc(S.signMsg)}</p>`:'';
+const signNeeded=()=>S.sync==='signin'?'<div class="fb try">This device has to sign in before it can sync. Practice is still saved here and will be sent after you sign in.</div>':'';
+/* what stands in front of the Parent area */
+function parentGate(){
+  return`<section class="card" id="signcard"><h3>Parent sign-in</h3>
+  <p class="mute">Sign in with your family email and password to open the Parent area.${FAM?'':' The first sign-in also connects this device to Emmett’s practice.'}</p>
+  ${signNeeded()}${signForm()}${signNote()}</section>`;
+}
+/* inside Settings: who is signed in, and whether this account can connect a new device */
 function signCard(){
   if(!FAM)return'';
-  const who=db&&db.user?db.user():'',ready=db&&db.canSignIn;
-  return`<section class="card" id="signcard"><h3>Family sign-in</h3>
-  ${S.sync==='signin'?'<div class="fb try">This device has to sign in before it can sync. Practice is still saved here and will be sent after you sign in.</div>':''}
-  ${who?`<p class="mute">Signed in as <b>${esc(who)}</b>. This device stays signed in.</p><div class="row"><button class="btn quiet" data-act="famout">Sign out</button></div>`
-  :ready?`<p class="mute">Sign in once on each phone, iPad and computer with the family account. The password is not saved in the page or in the code.</p>
-  <label class="row">Email <input class="txt" id="signEmail" type="email" autocomplete="username" style="flex:1;min-width:200px"></label>
-  <label class="row">Password <input class="txt" id="signPass" type="password" autocomplete="current-password" style="flex:1;min-width:200px"></label>
-  <div class="row"><button class="btn" data-act="famsign">Sign in</button></div>`
-  :'<p class="mute">Sign-in is available when this device is online.</p>'}
-  ${S.signMsg?`<p class="mute" role="status">${esc(S.signMsg)}</p>`:''}</section>`;
+  const a=signer(),who=a&&a.user?a.user():'';
+  if(!who)return`<section class="card" id="signcard"><h3>Family sign-in</h3>${signNeeded()}${signForm()}${signNote()}</section>`;
+  const ready=a.familyKey&&a.familyKey()===FAM;
+  return`<section class="card" id="signcard"><h3>Family sign-in</h3>${signNeeded()}
+  <p class="mute">Signed in as <b>${esc(who)}</b>. This device stays signed in.</p>
+  <p class="mute" id="signshare">${ready?'<b>This account can now connect a new phone or computer.</b> There, tap Parent and sign in with this email and password.':S.shareErr?'This account could not be set up to connect new devices ('+esc(S.shareErr)+'). Reload this page to try again.':'Setting this account up to connect new devices…'}</p>
+  <div class="row"><button class="btn quiet" data-act="famout">Sign out</button></div>${signNote()}</section>`;
 }
+/* once the database has accepted this device's key, the signed-in account remembers it */
+async function shareFamily(){
+  const a=signer();
+  if(!FAM||S.sync!=='live'||S.sharing||!a||!a.saveFamily||!a.user()||a.familyKey()===FAM)return;
+  S.sharing=true;
+  try{await a.saveFamily(FAM);S.shareErr=''}catch(e){S.shareErr=(e&&e.code)||'no connection'}
+  S.sharing=false;
+  if(S.view==='parent')render();
+}
+/* reload to restart syncing, and come straight back to the Parent area */
+function reopenParent(){try{sessionStorage.setItem('bl.openParent','1')}catch(e){}reloadPage()}
 async function signIn(){
-  const v=id=>((document.getElementById(id)||{}).value||''),email=v('signEmail').trim(),pass=v('signPass');
-  if(!db||!db.signIn||!email||!pass){S.signMsg='Enter the email and the password.';render();return}
-  S.signMsg='Signing in...';render();
-  try{await db.signIn(email,pass);S.signMsg='Signed in.';render();setTimeout(()=>location.reload(),600)}
-  catch(e){const c=e&&e.code;S.signMsg=SIGN_ERR[c]||'Sign-in did not work'+(c?' ('+c+')':'')+'. Check the connection and try again.';render()}
+  const v=id=>((document.getElementById(id)||{}).value||''),email=v('signEmail').trim(),pass=v('signPass'),a=signer();
+  if(S.signing)return;
+  if(!a||!a.signIn||!email||!pass){S.signMsg='Enter the email and the password.';render();return}
+  S.signing=true;S.signMsg='Signing in…';render();
+  try{await a.signIn(email,pass)}
+  catch(e){const c=e&&e.code;S.signing=false;S.signMsg=SIGN_ERR[c]||'Sign-in did not work'+(c?' ('+c+')':'')+'. Check the connection and try again.';render();return}
+  S.signing=false;
+  if(!FAM){
+    const k=a.familyKey();
+    if(!k){
+      try{await a.signOut()}catch(e){}
+      S.signMsg='The email and password are right, but this account is not connected to the family yet. On the computer that already syncs, open the Parent area and sign in with this same account. Then try again here.';
+      render();return;
+    }
+    store.set('bl.fam',k);reopenParent();return;
+  }
+  S.signMsg='';S.unlocked=true;S.tab='settings';
+  if(S.sync==='signin'){reopenParent();return}
+  render();shareFamily();
 }
 function familyCard(){
   return`<section class="card" id="famcard"><h3>Family link and your data</h3>
-  <p class="mute">${FAM?'This device is linked to your private family space. Open the family link once on every phone, iPad and computer so all homes share the same stars, room and history.':'This device is not linked yet, so nothing is saved to the cloud. Open your family link on this device once. Practice is still saved on this device.'}</p>
+  <p class="mute">${FAM?'This device is linked to your private family space. A new phone, iPad or computer connects when a parent signs in under Parent, or when the family link is opened on it.':'This device is not linked yet, so nothing is saved to the cloud. Open your family link on this device once. Practice is still saved on this device.'}</p>
   ${FAM?'':`<div class="row"><input class="txt" id="linkIn" placeholder="Paste the family link here" aria-label="Family link" style="flex:1;min-width:200px"><button class="btn" data-act="famlink">Link this device</button></div>`}
   ${S.famMsg&&!FAM?`<p class="mute">${esc(S.famMsg)}</p>`:''}
   ${FAM?`<div class="row"><button class="btn tint" data-act="famshow">${S.famShow?'Hide the link':'Show the family link'}</button><button class="btn quiet" data-act="famcopy">Copy the link</button></div>${S.famShow?`<p class="mute" style="word-break:break-all"><b>${esc(famUrl())}</b></p>`:''}${S.famMsg?`<p class="mute">${esc(S.famMsg)}</p>`:''}`:''}
@@ -5149,7 +5203,7 @@ ICON.more='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentCo
 function moreView(){
   const m=(k,ic,ti,d)=>`<button class="mode" data-act="nav" data-v="${k}"><span class="ic">${ICON[ic]}</span><span><h3>${ti}</h3><span class="d">${d}</span></span>${ICON.next}</button>`;
   return nav('More')+`<div class="largehead"><h1>More</h1></div>
-  <section class="modes">${fbOn()?m('fb','football','Football Club',`${nflInfo(nflSess()).teamsM.length} of 32 team cards won. Just for fun, with bonus prizes.`):''}${m('parent','parent','Parent area','Progress, practice log, settings and the family link. Needs the parent PIN.')}</section>`+tabbar('more');
+  <section class="modes">${fbOn()?m('fb','football','Football Club',`${nflInfo(nflSess()).teamsM.length} of 32 team cards won. Just for fun, with bonus prizes.`):''}${m('parent','parent','Parent area','Progress, practice log, settings and the family link. Needs the family email and password.')}</section>`+tabbar('more');
 }
 
 function r6act(a,v,d){
@@ -5180,15 +5234,16 @@ function r6act(a,v,d){
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 </script>
-<script src="catalog.js?v=r7-5"></script>
-<script src="usmap.js?v=r7-5"></script>
-<script src="world.js?v=r7-5"></script>
+<script src="catalog.js?v=r7-6"></script>
+<script src="usmap.js?v=r7-6"></script>
+<script src="world.js?v=r7-6"></script>
 <script>
 if(typeof worldPointers!=='function'||typeof CAT==='undefined'||typeof usMap!=='function'){
   document.getElementById('app').innerHTML='<section class="card" style="margin:24px"><h2>One more step</h2><p>Part of the lab did not load. Connect to the internet, then reload this page. Your practice is saved.</p></section>';
 }else{
   DECOR.push(revealDecor);
   worldPointers();
+  try{if(sessionStorage.getItem('bl.openParent')){sessionStorage.removeItem('bl.openParent');S.view='parent';S.unlocked=true;S.tab='settings'}}catch(e){}
   render();
   initDb();
 }

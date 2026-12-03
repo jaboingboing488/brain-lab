@@ -10,7 +10,7 @@ A practice and exam-simulator site for a 5th grader. Static files, no build step
 - **Football Club** (extra, just for fun): NFL teams, divisions, rules, a card collection and closet prizes. Parent setting can hide it.
 - **Rewards**: stars, day streak, bracelet badges, a space-journey progress bar, high scores and a closet avatar
 - **Fun facts**: dinosaurs, NFL and the Lions, Madden, Minecraft, Pokémon and space (sources below)
-- **Parent area**: PIN created on first use and stored only on the device. Score history with a goal line, accuracy by skill, "right with no hint" percent, mistake patterns, practice log, print summary, settings.
+- **Parent area**: opens with the family email and password. Score history with a goal line, accuracy by skill, "right with no hint" percent, mistake patterns, practice log, print summary, settings.
 - Progress syncs through Firestore, and a copy stays in the browser so it works offline.
 
 ## What is inside
@@ -43,7 +43,7 @@ Britannica, EBSCO, World Atlas, VisitFlorida, Wikipedia (St. Augustine, counties
 
 Nothing identifying is in this repo: no last name, school, teacher, grades or birth year (the birth year lives in the private profile and arrives through the family link). Practice history and the profile are saved under a long secret path in Firestore, `fam/<secret>/...`. Only devices opened through the family link know the secret, and the real key is not in this repo (`firestore.rules` holds the placeholder `__FAMILY_KEY__`).
 
-The family link looks like `https://jaboingboing488.github.io/brain-lab/#k=<secret>&b=<birth year>`. Open it once on each device. On an iPad Home Screen app, paste it in Parent area > Settings > "Link this device". Only the family space is used; the rules refuse everything else.
+The family link looks like `https://jaboingboing488.github.io/brain-lab/#k=<secret>&b=<birth year>`. A new device connects either by opening it once or by signing in under Parent with a family account that has already signed in on a connected device. Only the family space is used; the rules refuse everything else.
 
 ## Files
 

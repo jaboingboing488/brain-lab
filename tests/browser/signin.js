@@ -12,12 +12,13 @@ await initDb();await wait(200);
 need(S.sync==='signin','asks for sign-in: '+S.sync);need(syncPill().includes('Sign in needed'),'the pill says so');
 saveSession({ts:nowMs(),mode:'smart',home:'iPad',total:1,correct:1,secs:5,stars:6,items:[{t:'mean',ok:1,h:0}]});await wait(100);
 const id=S.sessions[0].id;need(pending.has(id)&&S.sync==='signin','practice is kept to send later');
-S.view='parent';S.settings.pin='1234';S.unlocked=false;render();need(!document.getElementById('signEmail'),'the sign-in boxes are behind the parent PIN');
-S.unlocked=true;S.tab='settings';render();
-need(!!document.getElementById('signEmail')&&!!document.getElementById('signPass'),'sign-in form in Parent area > Settings');
+S.view='parent';S.unlocked=false;render();
+need(!document.getElementById('pin')&&!/PIN/.test(document.getElementById('app').textContent),'there is no PIN anywhere');
+need(!!document.getElementById('signEmail')&&!!document.getElementById('signPass'),'the Parent area opens with email and password');
+need(!document.getElementById('famcard')&&!document.getElementById('examLen'),'nothing else shows before signing in');
 need(document.getElementById('signPass').type==='password','the password is hidden');
 document.getElementById('signEmail').value=' family@example.com ';document.getElementById('signPass').value='wrong';act('famsign');await wait(100);
-need(calls.length===1&&calls[0][0]==='family@example.com','sends what was typed');
+need(calls.length===1&&calls[0][0]==='family@example.com','sends what was typed');need(!S.unlocked,'a wrong password keeps the Parent area shut');
 need(document.getElementById('app').textContent.includes('That email or password is not right.'),'a plain error message');
 need(!Object.keys(localStorage).some(k=>String(localStorage.getItem(k)).includes('wrong')),'the password is never stored by the page');
 const csp=document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
@@ -27,15 +28,37 @@ let who='';db={canSignIn:true,user:()=>who,signIn:async(e,p)=>{calls.push([e,p])
 const box=()=>document.getElementById('signPass'),mail=()=>document.getElementById('signEmail');
 S.signMsg='';S.unlocked=false;
 for(const v of ['home','math','room','more']){S.view=v;render();need(!box()&&!mail(),'no sign-in box outside the Parent area: '+v)}
-S.view='parent';S.unlocked=true;S.tab='settings';render();
-need(document.querySelectorAll('#signPass').length===1,'one sign-in box in Settings');
+S.view='parent';S.unlocked=false;render();
+need(document.querySelectorAll('#signPass').length===1,'one sign-in box');
 mail().value='second@example.com';box().value='typed-secret';box().focus();render();
 need(mail().value==='second@example.com'&&box().value==='typed-secret'&&document.activeElement===box(),'a redraw keeps what is being typed');
 box().dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await wait(100);
 need(calls.length===2&&calls[1][0]==='second@example.com','Enter signs in');
 need(document.getElementById('app').textContent.includes('(auth/app-not-authorized)'),'an unknown problem shows its code');
 need(!Object.keys(localStorage).some(k=>String(localStorage.getItem(k)).includes('typed-secret')),'the password is never stored');
-who='second@example.com';render();need(!box()&&document.getElementById('app').textContent.includes('Signed in as'),'once signed in the form is replaced');
+who='second@example.com';render();need(!!box()&&mail().value==='second@example.com','a signed-in device still asks before opening the Parent area');
+S.unlocked=true;S.tab='settings';render();need(!box()&&document.getElementById('app').textContent.includes('Signed in as'),'once signed in the form is replaced');
 /* without sign-in available, nothing about syncing changes */
 db={canSignIn:false,user:()=>''};S.sync='live';
-S.view='parent';S.unlocked=true;render();need(!document.getElementById('signEmail'),'no form when sign-in is unavailable');
+S.view='parent';S.unlocked=false;render();need(!document.getElementById('signEmail'),'no form when sign-in is unavailable');
+need(document.getElementById('app').textContent.includes('needs an internet connection'),'it says why');
+/* a right password opens the Parent area, and the account learns the family key */
+let tag='',reloads=0;const saved=[],key=FAM;reloadPage=()=>{reloads++};
+const account=o=>Object.assign({canSignIn:true,user:()=>who,signIn:async()=>{who='family@example.com'},signOut:async()=>{who=''},familyKey:()=>famFrom(tag),saveFamily:async k=>{saved.push(k);tag=famTag(k)}},o);
+const type=()=>{mail().value='family@example.com';box().value='right-secret';act('famsign')};
+who='';db=account();S.sync='live';S.signMsg='';S.signReady=true;S.unlocked=false;S.view='parent';render();
+type();await wait(150);
+need(S.unlocked&&!!document.getElementById('examLen'),'the right password opens the Parent area');
+need(saved.join()===key&&reloads===0,'the account is given the family key once: '+saved.length);
+need(document.getElementById('signshare').textContent.includes('can now connect'),'Settings says new devices can sign in');
+shareFamily();await wait(50);need(saved.length===1,'it is not written again');
+act('nav','home');act('nav','parent');need(!S.unlocked&&!!box()&&box().value==='','leaving the Parent area shuts it');
+need(!Object.keys(localStorage).some(k=>String(localStorage.getItem(k)).includes('right-secret')),'a right password is never stored either');
+/* nothing is written to the account until the database has accepted this device's key */
+tag='';saved.length=0;S.sync='local';shareFamily();await wait(50);need(!saved.length,'no key is saved without a working sync');
+/* a locked database: sign in, reload, and come back to the Parent area */
+S.sync='signin';S.view='parent';S.unlocked=false;render();type();await wait(150);
+need(reloads===1&&sessionStorage.getItem('bl.openParent')==='1','after a locked sync it reloads into the Parent area');
+sessionStorage.removeItem('bl.openParent');
+/* a signed-out device with no family link: the form is there, and the account brings the key */
+need(famFrom(famTag(key))===key&&famFrom('https://example.com/photo.png')===''&&famFrom(null)==='','the key is read only from the family tag');
