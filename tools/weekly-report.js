@@ -1,5 +1,5 @@
 // Brain Lab weekly report.
-//   node weekly-report.js report FAMILY_KEY [YYYY-MM-DD as "today"]
+//   node weekly-report.js report FAMILY_KEY [YYYY-MM-DD as "today"]   (no date = the newest finished week)
 //   node weekly-report.js csv FAMILY_KEY YYYY-MM
 //   node weekly-report.js months FAMILY_KEY
 // Reads the practice history from the private family space, in Eastern time. Needs Node 16+ and curl.
@@ -9,6 +9,8 @@ const dayKey=ts=>new Intl.DateTimeFormat('en-CA',{timeZone:ET,year:'numeric',mon
 const timeOf=ts=>new Intl.DateTimeFormat('en-US',{timeZone:ET,hour:'numeric',minute:'2-digit'}).format(ts);
 const keyAdd=(k,n)=>{const[y,m,d]=k.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
 const dow=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)).getUTCDay()};
+/* The week the email is about: a week is over from 6 pm on its Sunday (Eastern). Any run from then until the next Sunday 6 pm covers the same week, so a late job gives the same answer as an on-time one. */
+const lastWeekEnd=(now=Date.now())=>{const k=dayKey(now-18*36e5);return keyAdd(k,-dow(k))};
 const dec=v=>{if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return +v.doubleValue;if('stringValue' in v)return v.stringValue;if('booleanValue' in v)return v.booleanValue;
   if('arrayValue' in v)return(v.arrayValue.values||[]).map(dec);if('mapValue' in v){const o={};for(const k in(v.mapValue.fields||{}))o[k]=dec(v.mapValue.fields[k]);return o}return null};
 const base=key=>`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`+(key==='legacy'?'':`/fam/${key}`);
@@ -121,5 +123,5 @@ function report(sessions,today,profile){
   const sessions=local?JSON.parse(require('fs').readFileSync(key.slice(5),'utf8')).sort((a,b)=>a.ts-b.ts):fetchAll(key);
   if(cmd==='csv')console.log(csv(sessions,arg));
   else if(cmd==='months')console.log([...new Set(sessions.map(s=>dayKey(s.ts).slice(0,7)))].join('\n'));
-  else console.log(JSON.stringify(report(sessions,arg||dayKey(Date.now()),local?{}:fetchProfile(key)),null,1));
+  else console.log(JSON.stringify(report(sessions,arg||lastWeekEnd(),local?{}:fetchProfile(key)),null,1));
 })().catch(e=>{console.error('FAILED',e.message);process.exit(1)});
