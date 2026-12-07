@@ -4863,7 +4863,7 @@ function mountRoom3d(){
 }
 DECOR.push(mountRoom3d);
 let load3dOnce=null;
-function load3d(){return load3dOnce||(load3dOnce=import('./room3d.js?v=r7-9'))}
+function load3d(){return load3dOnce||(load3dOnce=import('./room3d.js?v=r7-10'))}
 
 /* ----- the 3D portrait on the home card and in the closet; the flat drawing stays if the browser cannot do 3D ----- */
 const PORT={cache:new Map(),fail:false};
@@ -5438,9 +5438,9 @@ function r6act(a,v,d){
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 </script>
-<script src="catalog.js?v=r7-9"></script>
-<script src="usmap.js?v=r7-9"></script>
-<script src="world.js?v=r7-9"></script>
+<script src="catalog.js?v=r7-10"></script>
+<script src="usmap.js?v=r7-10"></script>
+<script src="world.js?v=r7-10"></script>
 <script>
 if(typeof worldPointers!=='function'||typeof CAT==='undefined'||typeof usMap!=='function'){
   document.getElementById('app').innerHTML='<section class="card" style="margin:24px"><h2>One more step</h2><p>Part of the lab did not load. Connect to the internet, then reload this page. Your practice is saved.</p></section>';

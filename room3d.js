@@ -50,7 +50,7 @@ function weaveTex(base){
 }
 function svgTex(svg,w,h,bg){
   const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
-  const im=new Image();t.userData.ready=new Promise(done=>{im.onerror=done;im.onload=()=>{const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,w,h)}g.drawImage(im,0,0,w,h);t.needsUpdate=true;done()}});im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  const im=new Image();t.userData.ready=new Promise(done=>{im.onerror=done;im.onload=()=>{const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,w,h)}g.drawImage(im,0,0,w,h);t.needsUpdate=true;done()}});im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace(/(<svg[^>]*?) width="100%" height="100%"/,'$1 width="'+w+'" height="'+h+'"'));
   return t;
 }
 /* project a flat drawing onto a head-sized shape as seen from the front (art units: head centre 60,58; 0.005 per unit) */
@@ -61,10 +61,16 @@ function bodyUV(geo,vb,U){const p=geo.attributes.position,uv=new Float32Array(p.
 function hairCap(rx,ry,rz,cy,mat,hl,tex){
   const g0=new THREE.SphereGeometry(1,160,110),P=g0.attributes.position,I=g0.index.array,keep=[];
   const line=(x,z)=>{const n=Math.hypot(x,z)||1,f=z/n;return .03+(hl||0)+(f>0?.075*Math.pow(f,1.6):-.03*(-f))};
-  for(let t=0;t<I.length;t+=3){let cx=0,cyy=0,cz=0;for(let k=0;k<3;k++){cx+=P.getX(I[t+k])*rx;cyy+=P.getY(I[t+k])*ry+cy;cz+=P.getZ(I[t+k])*rz}cx/=3;cyy/=3;cz/=3;if(cyy>=line(cx,cz))keep.push(I[t],I[t+1],I[t+2])}
+  for(let t=0;t<I.length;t+=3){let cx=0,cyy=0,cz=0;for(let k=0;k<3;k++){cx+=P.getX(I[t+k])*rx;cyy+=P.getY(I[t+k])*ry+cy;cz+=P.getZ(I[t+k])*rz}cx/=3;cyy/=3;cz/=3;let top=-9;for(let k=0;k<3;k++){const vx=P.getX(I[t+k])*rx,vz=P.getZ(I[t+k])*rz,vy=P.getY(I[t+k])*ry+cy;top=Math.max(top,vy-line(vx,vz))}if(top>=-.004)keep.push(I[t],I[t+1],I[t+2])}
   g0.setIndex(keep);g0.scale(rx,ry,rz);g0.translate(0,cy,0);
   if(tex){const q=g0.attributes.position,uv=new Float32Array(q.count*2);for(let i=0;i<q.count;i++){uv[i*2]=.5+q.getX(i)/.4;uv[i*2+1]=.5-(q.getZ(i)-.03)/.4}g0.setAttribute('uv',new THREE.BufferAttribute(uv,2))}
-  g0.computeVertexNormals();const m=new THREE.Mesh(g0,mat);m.castShadow=true;return m}
+  g0.computeVertexNormals();
+  /* the hairline is cut per pixel (not by dropping triangles), so its edge is smooth instead of stepped */
+  const hlv={value:hl||0};mat.onBeforeCompile=sh=>{sh.uniforms.hlv=hlv;
+    sh.vertexShader=sh.vertexShader.replace('void main() {','varying vec3 vHP;\nvoid main() {').replace('#include <begin_vertex>','#include <begin_vertex>\nvHP=position;');
+    sh.fragmentShader=sh.fragmentShader.replace('void main() {','varying vec3 vHP;uniform float hlv;\nvoid main() {').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nfloat hn=max(length(vHP.xz),1e-4),hf=vHP.z/hn;if(vHP.y<.03+hlv+(hf>0.?.075*pow(hf,1.6):-.03*(-hf)))discard;')};
+  mat.customProgramCacheKey=()=>'hairline';
+  const m=new THREE.Mesh(g0,mat);m.castShadow=true;return m}
 function waveTex(hc){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle=hc;g.fillRect(0,0,512,512);
   for(let k=0;k<12;k++){const r=14+k*20;for(const [col,dy,lw] of [['rgba(255,255,255,.3)',0,3],['rgba(0,0,0,.5)',3,3]]){g.beginPath();for(let a=0;a<=360;a+=2){const rad=a*Math.PI/180,rr=r+Math.sin(a/4)*3;const x=256+Math.cos(rad)*rr,y=256+Math.sin(rad)*rr+dy;a?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.strokeStyle=col;g.lineWidth=lw;g.stroke()}}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
@@ -508,14 +514,87 @@ function treeGroup(S,it){
 /* ================= Emmett ================= */
 /* Built to the same proportions as the closet figure (big head, short sturdy body), so every colour and item picked in the
    closet shows here: skin on face, neck, hands and bare arms or legs; shirt colour on torso and sleeves; accent colour on shoes; hats and extras. */
-/* a relaxed hand hanging down: palm, four fingers and a thumb, turned a little so the front view shows the palm */
-function handWithFingers(skinM,sx,U){
-  const H=new THREE.Group(),f=(a,b,r)=>{const A=new THREE.Vector3(...a).multiplyScalar(U),B=new THREE.Vector3(...b).multiplyScalar(U),m=new THREE.Mesh(new THREE.CapsuleGeometry(r*U,Math.max(.001,A.distanceTo(B)-2*r*U),5,10),skinM);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());m.castShadow=true;return m};
-  const palm=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),skinM);palm.scale.set(3.3*U,4.3*U,3.5*U);palm.position.y=-2.6*U;palm.castShadow=true;H.add(palm);
-  [[-2.3,4.3],[-.8,5.2],[.8,5],[2.3,3.8]].forEach(([z,len],k)=>H.add(f([0,-5.2,z*.95],[(k%2?.25:-.25),-5.2-len,z*1.08],1.05)));
-  H.add(f([0,-1.8,3.1],[.5,-4.3,4.7],1.25));
-  H.rotation.y=-sx*.7;H.rotation.z=sx*.05;
-  return H;
+/* ---- one seamless body ----
+   Smooth shapes (torso, neck, arms, hands with fingers, legs, shoes) are described as a distance field and blended where they
+   meet, then turned into a single mesh with surface nets. No separate boxes, so there are no visible joints; colours (shirt,
+   skin, pants, shoes) are painted per vertex. The result is cached, so a closet change only rebuilds what changed. */
+const _sm=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
+const _cap=(x,y,z,ax,ay,az,bx,by,bz,r1,r2)=>{const px=x-ax,py=y-ay,pz=z-az,dx=bx-ax,dy=by-ay,dz=bz-az;let t=(px*dx+py*dy+pz*dz)/(dx*dx+dy*dy+dz*dz);t=t<0?0:t>1?1:t;const ex=px-dx*t,ey=py-dy*t,ez=pz-dz*t;return Math.sqrt(ex*ex+ey*ey+ez*ez)-(r2===undefined?r1:r1+(r2-r1)*t)};
+const _rbox=(x,y,z,cx,cy,cz,hx,hy,hz,r)=>{const qx=Math.abs(x-cx)-(hx-r),qy=Math.abs(y-cy)-(hy-r),qz=Math.abs(z-cz)-(hz-r),ox=qx>0?qx:0,oy=qy>0?qy:0,oz=qz>0?qz:0;return Math.sqrt(ox*ox+oy*oy+oz*oz)+Math.min(Math.max(qx,qy,qz),0)-r};
+const _ell=(x,y,z,cx,cy,cz,rx,ry,rz)=>{const u=(x-cx)/rx,v=(y-cy)/ry,w=(z-cz)/rz;return(Math.sqrt(u*u+v*v+w*w)-1)*Math.min(rx,ry,rz)};
+/* a relaxed child's hand hanging at the side: a flat palm, four fingers (a little curled) and a thumb. x is already mirrored. */
+function _hand(x0,y,z0){
+  const th=.7,cs=Math.cos(th),sn=Math.sin(th),dx=x0-24.2,x=24.2+dx*cs-z0*sn,z=dx*sn+z0*cs;
+  let d=_ell(x,y,z,24.5,31,0,2.6,4.0,4.4);
+  const fz=[-3.4,-1.15,1.15,3.4],fl=[4.6,5.5,5.2,4.1];let f=1e9;
+  for(let i=0;i<4;i++)f=Math.min(f,_cap(x,y,z,24.6,29.2,fz[i],24.45,29.2-fl[i]*.62,fz[i]+.2,.9,.8),_cap(x,y,z,24.45,29.2-fl[i]*.62,fz[i]+.2,24.25,29.2-fl[i],fz[i]+.55,.8,.66));
+  d=_sm(d,f,1.1);
+  return _sm(d,_cap(x,y,z,23.0,32.8,3.0,22.4,28.6,5.3,1.25,.95),1.4);
+}
+function _nets(F,bb,h,paint,sc){
+  const [x0,y0,z0,x1,y1,z1]=bb,nx=Math.ceil((x1-x0)/h)+1,ny=Math.ceil((y1-y0)/h)+1,nz=Math.ceil((z1-z0)/h)+1,V=new Float32Array(nx*ny*nz),done=new Uint8Array(nx*ny*nz),id=(i,j,k)=>i+nx*(j+ny*k);
+  V.fill(9);const B=4,hd=B*h*.87+.6;
+  for(let bk=0;bk<nz;bk+=B)for(let bj=0;bj<ny;bj+=B)for(let bi=0;bi<nx;bi+=B){
+    const d=F(x0+(bi+B/2)*h,y0+(bj+B/2)*h,z0+(bk+B/2)*h);
+    if(Math.abs(d)>hd){const val=d>0?9:-9;for(let k=bk;k<Math.min(bk+B,nz);k++)for(let j=bj;j<Math.min(bj+B,ny);j++)for(let i=bi;i<Math.min(bi+B,nx);i++){const q=id(i,j,k);if(!done[q])V[q]=val}}
+    else for(let k=bk;k<=Math.min(bk+B,nz-1);k++)for(let j=bj;j<=Math.min(bj+B,ny-1);j++)for(let i=bi;i<=Math.min(bi+B,nx-1);i++){const q=id(i,j,k);if(!done[q]){V[q]=F(x0+i*h,y0+j*h,z0+k*h);done[q]=1}}
+  }
+  const cell=new Int32Array(nx*ny*nz).fill(-1),pos=[],E=[[0,0,0,1,0,0],[0,1,0,1,1,0],[0,0,1,1,0,1],[0,1,1,1,1,1],[0,0,0,0,1,0],[1,0,0,1,1,0],[0,0,1,0,1,1],[1,0,1,1,1,1],[0,0,0,0,0,1],[1,0,0,1,0,1],[0,1,0,0,1,1],[1,1,0,1,1,1]];
+  for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+    let neg=0;const c=[];for(let m=0;m<8;m++){const v=V[id(i+(m&1),j+((m>>1)&1),k+((m>>2)&1))];c.push(v);if(v<0)neg++}
+    if(neg===0||neg===8)continue;
+    let sx=0,sy=0,sz=0,n=0;
+    for(const e of E){const a=c[e[0]+2*e[1]+4*e[2]],b=c[e[3]+2*e[4]+4*e[5]];if((a<0)===(b<0))continue;const t=a/(a-b);sx+=e[0]+(e[3]-e[0])*t;sy+=e[1]+(e[4]-e[1])*t;sz+=e[2]+(e[5]-e[2])*t;n++}
+    cell[id(i,j,k)]=pos.length/3;pos.push(x0+(i+sx/n)*h,y0+(j+sy/n)*h,z0+(k+sz/n)*h);
+  }
+  const idx=[];
+  for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){
+    const v0=V[id(i,j,k)];
+    for(let a=0;a<3;a++){
+      const di=a===0?1:0,dj=a===1?1:0,dk=a===2?1:0,v1=V[id(i+di,j+dj,k+dk)];if((v0<0)===(v1<0))continue;
+      const u=(a+1)%3,w=(a+2)%3,off=q=>[q===0?1:0,q===1?1:0,q===2?1:0],U1=off(u),W1=off(w);
+      const cs=[[-U1[0]-W1[0],-U1[1]-W1[1],-U1[2]-W1[2]],[-W1[0],-W1[1],-W1[2]],[0,0,0],[-U1[0],-U1[1],-U1[2]]].map(o=>cell[id(i+o[0],j+o[1],k+o[2])]);
+      if(cs.some(q=>q<0))continue;
+      if(v0<0)idx.push(cs[0],cs[1],cs[2],cs[0],cs[2],cs[3]);else idx.push(cs[0],cs[2],cs[1],cs[0],cs[3],cs[2]);
+    }
+  }
+  const np=pos.length/3,P=new Float32Array(np*3),N=new Float32Array(np*3),Col=new Float32Array(np*3),e=h*.6;
+  for(let q=0;q<np;q++){
+    const x=pos[q*3],y=pos[q*3+1],z=pos[q*3+2];
+    let gx=F(x+e,y,z)-F(x-e,y,z),gy=F(x,y+e,z)-F(x,y-e,z),gz=F(x,y,z+e)-F(x,y,z-e);const L=Math.hypot(gx,gy,gz)||1;
+    N[q*3]=gx/L;N[q*3+1]=gy/L;N[q*3+2]=gz/L;P[q*3]=x*sc;P[q*3+1]=y*sc;P[q*3+2]=z*sc;
+    const c=paint(x,y,z);Col[q*3]=c[0];Col[q*3+1]=c[1];Col[q*3+2]=c[2];
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(Col,3));g.setIndex(idx);
+  return g;
+}
+const _bodyCache=new Map();
+function bodyGeometry(kind,p,U){
+  const key=kind+JSON.stringify(p);if(_bodyCache.has(key))return _bodyCache.get(key);
+  const cs=C(p.skin),csh=C(p.shirt),cp=C(p.pants),cc=C(p.cuff),cw=C('#F4F7FA'),ca=C(p.accent),cd=C('#101820'),rgb=c=>[c.r,c.g,c.b];
+  let g;
+  if(kind==='upper'){
+    const sl=p.white?6.5:5.2,fr=p.white?5.75:4.0;
+    const parts=(x,y,z)=>{
+      const ax=Math.abs(x);
+      let s=_sm(_rbox(x,y,z,0,60.5,0,19.5,12.5,11,8.5),_rbox(x,y,z,0,45.5,0,16.8,10,9.6,7),5);
+      if(!p.bare){s=_sm(s,_cap(ax,y,z,16,62.5,0,21.5,47,0,sl),4);if(p.long)s=_sm(s,_cap(ax,y,z,21.5,47,0,23.8,35,0,fr),2.5)}
+      let k=_cap(x,y,z,0,66,0,0,77,0,7.4);
+      if(p.bare)k=_sm(k,_cap(ax,y,z,16,62.5,0,21.5,47,0,sl),3);
+      if(p.bare||!p.long)k=_sm(k,_cap(ax,y,z,21.5,47,0,23.8,35,0,fr),2.5);
+      k=_sm(k,_hand(ax,y,z),1.2);
+      return[s,k,_rbox(x,y,z,0,43,0,17,7,8,3)];
+    };
+    const F=(x,y,z)=>{const d=parts(x,y,z);return _sm(_sm(d[0],d[1],3),d[2],2.5)};
+    const cpa=p.bare?cd:cp,paint=(x,y,z)=>{const d=parts(x,y,z),w=d.map(v=>Math.exp(-Math.max(v-Math.min(d[0],d[1],d[2]),0)*5)),t=w[0]+w[1]+w[2];return[(csh.r*w[0]+cs.r*w[1]+cpa.r*w[2])/t,(csh.g*w[0]+cs.g*w[1]+cpa.g*w[2])/t,(csh.b*w[0]+cs.b*w[1]+cpa.b*w[2])/t]};
+    g=_nets(F,[-34,20,-13,34,80,15],.45,paint,U);
+  }else{
+    const leg=(x,y,z)=>_cap(x,y,z,0,43,0,0,9.5,0,7.6,6.4),shoe=(x,y,z)=>_rbox(x,y,z,0,5,3,7.7,3.6,11,3.2);
+    const F=(x,y,z)=>_sm(leg(x,y,z),shoe(x,y,z),1.8);
+    const paint=(x,y,z)=>{const l=leg(x,y,z),sh=shoe(x,y,z);if(sh<l-.2)return rgb(y<2.6?ca:cw);if(p.bare)return y>26?rgb(cd):rgb(cs);return y<12.5?rgb(cc):rgb(cp)};
+    g=_nets(F,[-9,0,-9,9,46,16],.5,paint,U);
+  }
+  _bodyCache.set(key,g);return g;
 }
 function buildAvatar(a,pal){
   const U=.0145,G=new THREE.Group();
@@ -525,24 +604,28 @@ function buildAvatar(a,pal){
   const pantsC=a.white?'#F4F7FA':'#2F4A6B',pantsM=phys(pantsC,{roughness:.82,sheen:.6,sheenColor:C('#ffffff'),sheenRoughness:.6,map:weaveTex(pantsC)}),cuffM=phys('#'+shade(pantsC,.72).getHexString(),{roughness:.85}),darkM=phys('#101820',{roughness:.8});
   const body=new THREE.Group();G.add(body);
   const legs=new THREE.Group(),HIP=40*U;body.add(legs);
-  /* legs (bare skin below black shorts for the running singlet), cuffs, then shoes with the accent-colour sole */
+  /* each leg and shoe is one smooth shape (see bodyGeometry), painted per vertex; laces stay a small separate detail */
+  const bp={skin,shirt,pants:pantsC,cuff:'#'+shade(pantsC,.72).getHexString(),accent,bare:!!a.bare,long:!!a.long,white:!!a.white};
+  const legMat=new THREE.MeshPhysicalMaterial({vertexColors:true,color:0xffffff,roughness:.8,sheen:0,sheenColor:C("#ffffff"),sheenRoughness:.6});
   [-1,1].forEach(sx=>{
-    const x=sx*8.3*U;
-    if(a.bare){const sh=box(15.4*U,15*U,15*U,darkM,3*U,3);sh.position.set(x,33*U,0);legs.add(sh);const lg=box(13*U,23*U,12.5*U,skinM,3*U,3);lg.position.set(x,18*U,0);legs.add(lg)}
-    else{const lg=box(15.4*U,33*U,15*U,pantsM,3*U,3);lg.position.set(x,23.5*U,0);legs.add(lg);const cf=box(15.9*U,5*U,15.5*U,cuffM,2*U,2);cf.position.set(x,9.5*U,0);legs.add(cf)}
-    const shoeTop=box(15.4*U,7*U,22*U,phys('#F4F7FA',{roughness:.4,clearcoat:.4}),3*U,4);shoeTop.position.set(x,5*U,3*U);legs.add(shoeTop);
-    const sole=box(15.8*U,2.6*U,22.4*U,std(accent,{roughness:.5}),1*U,3);sole.position.set(x,1.3*U,3*U);legs.add(sole);
-    const lace=box(8*U,1.2*U,7*U,std('#C9D1D6',{roughness:.6}),.4*U,2);lace.position.set(x,8.8*U,5*U);legs.add(lace);
+    const lm=new THREE.Mesh(bodyGeometry('leg',bp,U),legMat);lm.position.set(sx*8.3*U,-HIP,0);lm.castShadow=lm.receiveShadow=true;legs.add(lm);
+    const lace=box(8*U,1.2*U,7*U,std('#C9D1D6',{roughness:.6}),.4*U,2);lace.position.set(sx*8.3*U,8.8*U-HIP,5*U);legs.add(lace);
   });
-  legs.children.forEach(c=>c.position.y-=HIP);legs.position.y=HIP;
-  body.add(at(box(34*U,14*U,16*U,a.bare?darkM:pantsM,3*U,3),0,43*U,0));
+  legs.position.y=HIP;
   /* torso (shirt colour) with the closet's shirt artwork laid on the front */
-  const torso=box(39*U,36*U,22*U,shirtM,9*U,5);torso.position.set(0,55*U,0);body.add(torso);
+  const torso=new THREE.Group();torso.position.y=55*U;body.add(torso);
+  const upMat=new THREE.MeshPhysicalMaterial({vertexColors:true,color:0xffffff,roughness:.8,sheen:0,sheenColor:C("#ffffff"),sheenRoughness:.6});
+  const upper=new THREE.Mesh(bodyGeometry('upper',bp,U),upMat);upper.position.y=-55*U;upper.castShadow=upper.receiveShadow=true;torso.add(upper);
   if(a.arts&&a.arts.top){
-    const sg=new RoundedBoxGeometry(39*U*1.012,36*U*1.012,22*U*1.012,5,9*U);sg.translate(0,55*U,0);bodyUV(sg,[14,88,92,80],U);
-    const sm=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({map:svgTex(a.arts.top,736,640),alphaTest:.04,roughness:.75}));sm.castShadow=true;body.add(sm);
+    /* the closet shirt artwork follows the body surface: a copy of the torso, lifted a hair off the skin, front only */
+    const src=bodyGeometry('upper',bp,U),pp=src.attributes.position,nn=src.attributes.normal,oi=src.index.array,keep=[];
+    const ok=i=>{const x=pp.getX(i)/U,y=pp.getY(i)/U;return Math.abs(x)<=20.5&&y>=37.2&&y<=75.5&&pp.getZ(i)>-.002};
+    for(let t=0;t<oi.length;t+=3)if(ok(oi[t])&&ok(oi[t+1])&&ok(oi[t+2]))keep.push(oi[t],oi[t+1],oi[t+2]);
+    const sg=new THREE.BufferGeometry(),P2=new Float32Array(pp.count*3);
+    for(let q=0;q<pp.count;q++){P2[q*3]=pp.getX(q)+nn.getX(q)*.16*U;P2[q*3+1]=pp.getY(q)+nn.getY(q)*.16*U;P2[q*3+2]=pp.getZ(q)+nn.getZ(q)*.16*U}
+    sg.setAttribute('position',new THREE.BufferAttribute(P2,3));sg.setAttribute('normal',nn);sg.setIndex(keep);bodyUV(sg,[14,88,92,80],U);
+    const sm=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({map:svgTex(a.arts.top,736,640),alphaTest:.04,roughness:.75,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));sm.castShadow=false;body.add(sm);
   }
-  body.add(at(cyl(7.4*U,8*U,9*U,skinM,20),0,74*U,0));
   /* arms: sleeve, forearm and hand follow the shirt type (long sleeves, short sleeves, bare for the singlet) */
   const limb=(p,q,r,mat)=>{const A=new THREE.Vector3(p[0]*U,-p[1]*U,0),B=new THREE.Vector3(q[0]*U,-q[1]*U,0),d=B.clone().sub(A),len=d.length(),m=new THREE.Mesh(new THREE.CapsuleGeometry(r*U,Math.max(.001,len-2*r*U),6,14),mat);
     m.position.copy(A.clone().add(B).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;return m};
@@ -551,15 +634,13 @@ function buildAvatar(a,pal){
     const S=[sx*16,-62.5],E=[sx*21.5,-47],W=[sx*23.8,-35],H=[sx*24.4,-31.2],sleeveR=(a.white?13:10.4)/2,foreR=(a.white?11.5:8)/2,ag=new THREE.Group(),sd='#'+shade(shirt,.7).getHexString();
     ag.position.set(S[0]*U,-S[1]*U,0);
     const rel=p=>[p[0]-S[0],p[1]-S[1]];
-    const up=limb(rel(S),rel(E),sleeveR,a.bare?skinM:shirtM),lo=limb(rel(E),rel(W),foreR,a.long?shirtM:skinM);ag.add(up,lo);
     if(a.long)ag.add(ring(rel(W),rel(E),foreR,a.white?'#C9D1D6':sd));
     else if(!a.bare)ag.add(ring(rel(E),rel(S),sleeveR*.98,a.pro?accent:sd));
-    const hand=handWithFingers(skinM,sx,U);hand.position.set(rel(H)[0]*U,-rel(H)[1]*U,0);ag.add(hand);
     body.add(ag);return ag;
   });
   /* head */
   const head=new THREE.Group();head.position.y=88.3*U;body.add(head);
-  head.scale.setScalar(13.8*U/.15);const sk=sph(.15,skinM,40,28);sk.scale.set(1,1.08,1.02);head.add(sk);
+  head.scale.setScalar(13.8*U/.15);const sk=sph(.15,skinM,128,88);sk.scale.set(1,1.08,1.02);head.add(sk);
   const faceArt=!!(a.arts&&a.arts.face);
   if(faceArt)head.add(at(sph(.02,skinM,12,10),0,-.016,.158));
   if(faceArt){sk.geometry.scale(1,1.08,1.02);sk.scale.set(1,1,1);planarUV(sk.geometry,[20,20,80,80]);sk.material=phys('#fff',{map:svgTex(a.arts.face,640,640,skin),roughness:.55,sheen:.4,sheenColor:C(skin).lerp(C('#ff9a80'),.5),sheenRoughness:.4})}
@@ -576,8 +657,8 @@ function buildAvatar(a,pal){
   /* hair: a cap tilted so the hairline sits high at the front and the hair covers the back and crown, like the closet art */
   const hairStart=head.children.length;
   const hairShell=()=>{
-    const hg=new THREE.SphereGeometry(1,48,32);hg.scale(.205,.26,.19);hg.translate(0,.04,-.01);planarUV(hg,[14,-4,92,96]);
-    const hs=new THREE.Mesh(hg,new THREE.MeshStandardMaterial({map:svgTex(a.arts.fringe,736,768),alphaTest:.4,roughness:.7}));hs.castShadow=true;head.add(hs);
+    const hg=new THREE.SphereGeometry(1,160,112);hg.scale(.205,.26,.19);hg.translate(0,.04,-.01);planarUV(hg,[14,-4,92,96]);
+    const hs=new THREE.Mesh(hg,new THREE.MeshStandardMaterial({map:svgTex(a.arts.fringe,736,768),alphaTest:.4,roughness:.7,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));hs.castShadow=true;head.add(hs);
     if(a.arts.back){const bp=new THREE.Mesh(new THREE.PlaneGeometry(92*.005,96*.005),new THREE.MeshStandardMaterial({map:svgTex(a.arts.back,736,768),alphaTest:.4,roughness:.7}));bp.position.set(0,.07,-.06);head.add(bp)}
   };
   {
