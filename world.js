@@ -518,8 +518,10 @@ function prizePanel(){
     return`<section class="card"><div class="row between"><h3>${r.name} prizes</h3><span class="pill">${won} of ${l.length}</span></div><div class="pbar"><i style="width:${Math.round(100*won/l.length)}%"></i></div>${i>=0?`<p class="mute">Next: <b>${esc(CAT[l[i]].name)}</b> in <b class="num">${prizeAt(r,i)-n}</b> ${plur(prizeAt(r,i)-n,'star')}.</p>`:'<p class="mute">Everything for this room is yours!</p>'}</section>`}).join('');
   const nx=next?`<section class="card"><h3>The next room</h3><p>${next.jan?'A surprise room opens on <b>January 1</b>, no matter how many stars you have.':`A new room opens in <b class="num">${Math.max(0,roomAt(next)-n)}</b> ${plur(Math.max(0,roomAt(next)-n),'star')}.`}</p></section>`:'';
   const g=goldWon(),gold=!next||g?`<section class="card"><h3>Golden prizes</h3><p class="mute">${g} won. The next golden prize comes at <b class="num">${goldAt(g+1)}</b> ${plur(goldAt(g+1),'star')}.</p></section>`:'';
-  const pc=prizeCount();
-  return nx+rows+gold+`<section class="card"><h3>The prize book</h3><p class="mute">${pc.have} of ${pc.total} classic prizes won. Locked ones show what they need under Colors and in the closet.</p></section>`;
+  const pl=prizeList(),pc={have:pl.filter(q=>q.met()).length,total:pl.length},part=pre=>{const l=pl.filter(q=>q.key.startsWith(pre));return{have:l.filter(q=>q.met()).length,total:l.length}},cl=part('c:'),rm=part('r:'),pct=(h,t)=>t?Math.round(100*h/t):0;
+  return nx+rows+gold+`<section class="card"><div class="row between"><h3>Prize book</h3><span class="pill">${pc.have} of ${pc.total}</span></div><div class="pbar big"><i style="width:${pct(pc.have,pc.total)}%"></i></div><p class="mute">The cool prizes come from school work. Locked ones show what they need under Colors and in the closet.</p></section>
+  <section class="card"><div class="row between"><h3>Closet prizes</h3><span class="pill">${cl.have} of ${cl.total}</span></div><div class="pbar"><i style="width:${pct(cl.have,cl.total)}%"></i></div><p class="mute">Shirts, hats, hair and gear for Emmett.</p></section>
+  <section class="card"><div class="row between"><h3>Room prizes</h3><span class="pill">${rm.have} of ${rm.total}</span></div><div class="pbar"><i style="width:${pct(rm.have,rm.total)}%"></i></div><p class="mute">Furniture, posters, rugs and colors for the room.</p></section>`;
 }
 function selBar(room){
   if(!S.arrange)return'<p class="mute" style="padding-inline:6px">Tap <b>Move things</b>, then drag anything, even the furniture and yourself.</p>';

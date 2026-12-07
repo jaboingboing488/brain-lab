@@ -37,7 +37,12 @@ const independent = {
   simplify(q) { const [n, d] = q.text.match(/(\d+)\/(\d+)/).slice(1).map(Number); const g = gcd(n, d); return `${n / g}/${d / g}`; },
   gcf(q) { const [a, b] = q.text.match(/of (\d+) and (\d+)/).slice(1).map(Number); return String(gcd(a, b)); },
   lcm(q) { const [a, b] = q.text.match(/of (\d+) and (\d+)/).slice(1).map(Number); return String(a * b / gcd(a, b)); },
-  factors(q) { const n = Number(q.text.match(/does (\d+) have/)[1]); let c = 0; for (let i = 1; i <= n; i++) if (n % i === 0) c++; return String(c); }
+  factors(q) { const n = Number(q.text.match(/does (\d+) have/)[1]); let c = 0; for (let i = 1; i <= n; i++) if (n % i === 0) c++; return String(c); },
+  percent(q) { const [p, b] = q.text.match(/What is (\d+)% of (\d+)\?/).slice(1).map(Number); return String(p * b / 100); },
+  ratio(q) { const m = q.text.match(/uses (\d+) cups of flour for every (\d+) cups of sugar. If the cook uses (\d+) cups/); const [a, b, have] = m.slice(1).map(Number); return String(have / a * b); },
+  orderops(q) { let m = q.text.match(/^What is \((\d+) \+ (\d+)\) × (\d+)\?$/); if (m) { const [a, b, c] = m.slice(1).map(Number); return String((a + b) * c); } m = q.text.match(/^What is (\d+) \+ (\d+) × (\d+)\?$/); const [a, b, c] = m.slice(1).map(Number); return String(a + b * c); },
+  exponent(q) { const m = q.text.match(/What is (\d+)([²³])\?/); return String(Math.pow(Number(m[1]), m[2] === '²' ? 2 : 3)); },
+  triarea(q) { const [b, h] = q.text.match(/base of (\d+) cm and a height of (\d+) cm/).slice(1).map(Number); return String(b * h / 2); }
 };
 
 // skill-specific rules that prove the skill is actually exercised
@@ -55,7 +60,12 @@ const rules = {
   simplify(q) { const { n, d } = q.meta; return gcd(n, d) > 1; },
   gcf(q) { return gcd(q.meta.a, q.meta.b) >= 2; },
   lcm(q) { const { a, b } = q.meta; return a % b !== 0 && b % a !== 0; },
-  factors(q) { return q.meta.N >= 12; }
+  factors(q) { return q.meta.N >= 12; },
+  percent(q) { return q.meta.p % 5 === 0 && q.meta.b >= 20; },
+  ratio(q) { return q.meta.a !== q.meta.b && q.meta.k >= 3; },
+  orderops(q) { return q.meta.a >= 2 && q.meta.c >= 2; },
+  exponent(q) { return q.meta.b >= 2 && (q.meta.e === 2 || q.meta.e === 3); },
+  triarea(q) { return q.meta.b % 2 === 0 && q.meta.h >= 3; }
 };
 
 for (const skill of G.SKILL_ORDER) {

@@ -222,3 +222,5 @@ This file is public, so it holds no last names, school, teacher, grades or perso
 | 3D portrait on the home card and in the closet | Built, sandbox-checked |
 | Remove the Flat view button | Built |
 | Correct grammar and punctuation on the site, the weekly email and the weekly report | Built, sandbox-checked |
+| Levels that unlock once skills are mastered, in every subject, with refreshers of mastered items | Built (r7-9), sandbox-checked |
+| Grade-level spelling words | Built: Grade 5 patterns plus a Grade 6 level |

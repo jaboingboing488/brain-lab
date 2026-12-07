@@ -458,10 +458,28 @@ function partsGroup(S,parts,gold){
     else{m=new THREE.Mesh(new THREE.TorusGeometry(p[4],p[5],12,36,o.half?Math.PI:Math.PI*2),mat(p[6],o));if(o.flat)m.rotation.x=Math.PI/2;if(o.half)m.rotation.z=Math.PI}
     m.position.set(p[1],p[2],p[3]);if(o.rx)m.rotation.x=o.rx;if(o.rz)m.rotation.z=o.rz;m.castShadow=!o.glass;m.receiveShadow=true;S.add(m)});
 }
+/* a pointed cap as one smooth shape: a cone that leans and droops to one side. Returns the mesh and where its tip ended up. */
+function bentCap(mat,rad,height,bend){
+  const pts=[];for(let i=0;i<=24;i++){const t=i/24;pts.push(new THREE.Vector2(rad*Math.pow(1-t,.85)+.0015,t*height))}
+  const geo=new THREE.LatheGeometry(pts,40);const P=geo.attributes.position;
+  for(let k=0;k<P.count;k++){const t=P.getY(k)/height,b=t*t;P.setX(k,P.getX(k)+bend*b);P.setY(k,P.getY(k)-bend*.42*b);P.setZ(k,P.getZ(k)-.03*b)}
+  geo.computeVertexNormals();
+  const mesh=new THREE.Mesh(geo,mat);mesh.position.y=.0;mesh.castShadow=true;
+  return{mesh,tip:[bend,height-bend*.42,-.03]};
+}
 function treeGroup(S,it){
-  const green=[std('#1F6B3A',{roughness:.85}),std('#227844',{roughness:.85})],tiers=it.pts.tiers,points=it.pts.lights;
-  S.add(at(cyl(.07,.09,.34,std('#6B4423'),16),0,.17,0),at(cyl(.2,.16,.14,std('#7A1F2B',{roughness:.5}),28),0,.07,0));
-  tiers.forEach(([r,h,c],i)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,22,3),green[i%2]);const P=m.geometry.attributes.position;for(let k=0;k<P.count;k++){const y=P.getY(k);if(y<h*.45){const a=Math.atan2(P.getZ(k),P.getX(k)),j=1+Math.sin(a*11+i*2)*.07;P.setX(k,P.getX(k)*j);P.setZ(k,P.getZ(k)*j)}}m.geometry.computeVertexNormals();m.position.y=c;m.castShadow=m.receiveShadow=true;S.add(m)});
+  const green=['#155E35','#1B6F40'].map(c=>new THREE.MeshPhysicalMaterial({color:C(c),roughness:.75,sheen:.8,sheenColor:C('#7FD08A'),flatShading:true})),tiers=it.pts.tiers,points=it.pts.lights;
+  let seed=31;const rr=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+  S.add(at(cyl(.15,.115,.22,std('#B71F34',{roughness:.45}),36),0,.11,0));
+  const gb=new THREE.Mesh(new THREE.TorusGeometry(.15,.015,8,44),phys('#E8B923',{metalness:.85,roughness:.3}));gb.rotation.x=Math.PI/2;gb.position.y=.205;S.add(gb);
+  S.add(at(cyl(.046,.056,.3,std('#6B3E1E',{roughness:.8}),14),0,.3,0));
+  const radAt=y=>Math.max(0,...tiers.map(([r,h,c])=>y<c-h/2||y>c+h/2?0:r*(c+h/2-y)/h));
+  tiers.forEach(([r,h,c],i)=>{const geo=new THREE.ConeGeometry(r,h,60,6,false),P=geo.attributes.position;
+    for(let k=0;k<P.count;k++){const x=P.getX(k),py=P.getY(k),z=P.getZ(k);if(Math.hypot(x,z)<.005)continue;const an=Math.atan2(z,x),low=(h/2-py)/h,j=1+(.11*Math.sin(an*15+c*9)+(rr()-.5)*.1)*low;P.setXYZ(k,x*j,py-(py<-h/2+.01?Math.abs(Math.sin(an*13+c*9))*.045:0),z*j)}
+    geo.computeVertexNormals();const m=new THREE.Mesh(geo,green[i%2]);m.position.y=c;m.castShadow=m.receiveShadow=true;S.add(m)});
+  {const N=1100,im=new THREE.InstancedMesh(new THREE.ConeGeometry(.007,.07,4),new THREE.MeshStandardMaterial({color:C('#ffffff'),roughness:.8}),N),mx=new THREE.Matrix4(),q=new THREE.Quaternion(),one=new THREE.Vector3(1,1,1),up=new THREE.Vector3(0,1,0),gs=['#14562F','#1F7A46','#2F9255'];
+    for(let i=0;i<N;i++){const y=.4+rr()*1.45,an=rr()*Math.PI*2,q0=radAt(y),dir=new THREE.Vector3(Math.cos(an),-.35-rr()*.3,Math.sin(an)).normalize();q.setFromUnitVectors(up,dir);mx.compose(new THREE.Vector3(Math.cos(an)*q0,y,Math.sin(an)*q0),q,one);im.setMatrixAt(i,mx);im.setColorAt(i,C(gs[(rr()*3)|0]))}
+    im.instanceMatrix.needsUpdate=true;S.add(im)}
   const out=(x,y,z,k)=>{const n=Math.hypot(x,z)||1;return[x+x/n*k,y,z+z/n*k]};
   (it.decor||[]).forEach(({id,type,col},k)=>{
     if(type==='lights'){points(26,11+k*7).forEach(([x,y,z],i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),glowM(col[i%col.length],1.6));const q=out(x,y,z,.025);m.position.set(q[0],q[1],q[2]);S.add(m)});const l=new THREE.PointLight(col[0],.12,1.4,2);l.position.set(0,1+k*.05,.6);S.add(l)}
@@ -490,12 +508,21 @@ function treeGroup(S,it){
 /* ================= Emmett ================= */
 /* Built to the same proportions as the closet figure (big head, short sturdy body), so every colour and item picked in the
    closet shows here: skin on face, neck, hands and bare arms or legs; shirt colour on torso and sleeves; accent colour on shoes; hats and extras. */
+/* a relaxed hand hanging down: palm, four fingers and a thumb, turned a little so the front view shows the palm */
+function handWithFingers(skinM,sx,U){
+  const H=new THREE.Group(),f=(a,b,r)=>{const A=new THREE.Vector3(...a).multiplyScalar(U),B=new THREE.Vector3(...b).multiplyScalar(U),m=new THREE.Mesh(new THREE.CapsuleGeometry(r*U,Math.max(.001,A.distanceTo(B)-2*r*U),5,10),skinM);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());m.castShadow=true;return m};
+  const palm=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),skinM);palm.scale.set(3.3*U,4.3*U,3.5*U);palm.position.y=-2.6*U;palm.castShadow=true;H.add(palm);
+  [[-2.3,4.3],[-.8,5.2],[.8,5],[2.3,3.8]].forEach(([z,len],k)=>H.add(f([0,-5.2,z*.95],[(k%2?.25:-.25),-5.2-len,z*1.08],1.05)));
+  H.add(f([0,-1.8,3.1],[.5,-4.3,4.7],1.25));
+  H.rotation.y=-sx*.7;H.rotation.z=sx*.05;
+  return H;
+}
 function buildAvatar(a,pal){
   const U=.0145,G=new THREE.Group();
   const skin=pal.SKIN[a.skin]||pal.SKIN[2],hairC=pal.HAIR[a.hair]||pal.HAIR[1],shirt=a.shirt||pal.OUTFIT[a.outfit]||pal.OUTFIT[0],accent=a.shoe||pal.OUTFIT[a.bandc]||pal.OUTFIT[2];
   const skinM=phys(skin,{roughness:.55,sheen:.6,sheenColor:C(skin).lerp(C('#ff9a80'),.5),sheenRoughness:.4,clearcoat:.05});
-  const shirtM=phys(shirt,{roughness:.8,sheen:1,sheenRoughness:.6,sheenColor:C(shirt).lerp(C('#fff'),.35),map:weaveTex(shirt)});
-  const pantsC=a.white?'#F4F7FA':'#2F4A6B',pantsM=phys(pantsC,{roughness:.82,sheen:.5,map:weaveTex(pantsC)}),cuffM=phys('#'+shade(pantsC,.72).getHexString(),{roughness:.85}),darkM=phys('#101820',{roughness:.8});
+  const shirtM=phys(shirt,{roughness:.85,sheen:.12,sheenRoughness:.7,sheenColor:C(shirt).lerp(C('#fff'),.2),map:weaveTex(shirt)});
+  const pantsC=a.white?'#F4F7FA':'#2F4A6B',pantsM=phys(pantsC,{roughness:.82,sheen:.6,sheenColor:C('#ffffff'),sheenRoughness:.6,map:weaveTex(pantsC)}),cuffM=phys('#'+shade(pantsC,.72).getHexString(),{roughness:.85}),darkM=phys('#101820',{roughness:.8});
   const body=new THREE.Group();G.add(body);
   const legs=new THREE.Group(),HIP=40*U;body.add(legs);
   /* legs (bare skin below black shorts for the running singlet), cuffs, then shoes with the accent-colour sole */
@@ -527,7 +554,7 @@ function buildAvatar(a,pal){
     const up=limb(rel(S),rel(E),sleeveR,a.bare?skinM:shirtM),lo=limb(rel(E),rel(W),foreR,a.long?shirtM:skinM);ag.add(up,lo);
     if(a.long)ag.add(ring(rel(W),rel(E),foreR,a.white?'#C9D1D6':sd));
     else if(!a.bare)ag.add(ring(rel(E),rel(S),sleeveR*.98,a.pro?accent:sd));
-    const hand=sph(1,skinM,16,12);hand.scale.set(4.4*U,4.8*U,4.2*U);hand.position.set(rel(H)[0]*U,-rel(H)[1]*U,0);ag.add(hand);
+    const hand=handWithFingers(skinM,sx,U);hand.position.set(rel(H)[0]*U,-rel(H)[1]*U,0);ag.add(hand);
     body.add(ag);return ag;
   });
   /* head */
@@ -570,8 +597,10 @@ function buildAvatar(a,pal){
   if(a.arts&&a.arts.hd&&['champ','crown'].includes(H))hairBits.forEach(o=>{o.visible=true});
   const dome=(r,c,ph,o)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,32,20,0,Math.PI*2,0,ph||Math.PI/2),hatM(c,o||{}));m.castShadow=true;return m};
   const band=(c,y)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.152,.014,10,40),hatM(c));m.rotation.x=Math.PI/2;m.position.y=y;m.scale.set(1,1.04,1);return m};
-  if(H==='santa'){const d=dome(.17,'#D62839',1.35);d.position.y=.02;head.add(d);const tip=new THREE.Mesh(new THREE.ConeGeometry(.11,.22,24),hatM('#D62839'));tip.position.set(.07,.21,-.02);tip.rotation.z=-.75;head.add(tip);head.add(at(sph(.038,hatM('#F4F8FF',{roughness:.95}),14,10),.17,.27,-.02));const br=band('#F4F8FF',.07);br.scale.set(1.04,1.08,2.2);head.add(br)}
-  else if(H==='elfhat'){const d=dome(.169,'#2E8B4E',1.35);d.position.y=.02;head.add(d);const tip=new THREE.Mesh(new THREE.ConeGeometry(.1,.26,24),hatM('#2E8B4E'));tip.position.set(.05,.23,-.02);tip.rotation.z=-.55;head.add(tip);head.add(at(sph(.025,phys('#E8B923',{metalness:.8,roughness:.25}),12,10),.13,.34,-.02));head.add(band('#D62839',.07));for(let k=0;k<10;k++){const an=k/10*Math.PI*2,t=new THREE.Mesh(new THREE.ConeGeometry(.018,.034,8),hatM('#D62839'));t.position.set(Math.sin(an)*.162,.055,Math.cos(an)*.162);t.rotation.x=Math.PI;head.add(t)}}
+  if(H==='santa'){const h=bentCap(hatM('#D62839',{roughness:.72}),.168,.42,.2);head.add(h.mesh);
+    const fur=new THREE.Mesh(new THREE.TorusGeometry(.162,.034,16,48),hatM('#F4F8FF',{roughness:.95,sheen:1,sheenColor:C('#FFFFFF')}));fur.rotation.x=Math.PI/2;fur.position.y=.052;fur.scale.set(1,1.08,.9);fur.castShadow=true;head.add(fur);
+    head.add(at(sph(.04,hatM('#F4F8FF',{roughness:.95,sheen:1,sheenColor:C('#FFFFFF')}),18,12),h.tip[0],h.tip[1]-.01,h.tip[2]))}
+  else if(H==='elfhat'){const h=bentCap(hatM('#2E8B4E',{roughness:.7}),.168,.44,.12);head.add(h.mesh);head.add(at(sph(.026,phys('#E8B923',{metalness:.8,roughness:.25}),14,10),h.tip[0],h.tip[1]-.005,h.tip[2]));head.add(band('#D62839',.06));for(let k=0;k<10;k++){const an=k/10*Math.PI*2,t=new THREE.Mesh(new THREE.ConeGeometry(.018,.034,8),hatM('#D62839'));t.position.set(Math.sin(an)*.162,.055,Math.cos(an)*.162);t.rotation.x=Math.PI;head.add(t)}}
   else if(H==='xantlers'){head.add(band('#5A3A1C',.09));const am=hatM('#8A5A33',{roughness:.7});[-1,1].forEach(k=>{[[.09,.2,.17,-.5],[.15,.25,.09,-1.25],[.09,.29,.08,.35]].forEach(([x,y,l,r])=>{const a=new THREE.Mesh(new THREE.CapsuleGeometry(.014,l,6,10),am);a.position.set(k*x,y,0);a.rotation.z=k*r;a.castShadow=true;head.add(a)})});head.add(at(sph(.024,phys('#D62839',{roughness:.3,clearcoat:.8}),12,10),0,.095,.158))}
   else if(H==='band')head.add(band(bc,.06));
   else if(H==='ninja'){head.add(band(bc,.065));const pl=box(.1,.045,.01,std('#C9D1D6',{metalness:.8,roughness:.3}),.004,2);pl.position.set(0,.065,.155);head.add(pl)}

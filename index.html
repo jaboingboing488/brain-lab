@@ -358,7 +358,7 @@ body.hwn .tab.on{color:#FF9A3C}
 .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{top:110%;transform:translateX(40px) rotate(720deg)}}
 .pcount{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.pbar{flex:1;min-width:120px;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#F5A623,#FFD84D);border-radius:99px}
+.card>.pbar{display:block;width:100%;height:10px;min-height:10px;margin:8px 0;background:rgba(255,255,255,.14)}.card>.pbar.big{height:16px;min-height:16px}.pbar{flex:1;min-width:120px;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#F5A623,#FFD84D);border-radius:99px}
 .item .tag{display:inline-block;font:800 .6rem var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-left:6px}
 @media(prefers-reduced-motion:reduce){.subj,.cnt b,.esbanner.thu,.combo{animation:none!important;transition:none!important}}
 @media(max-width:380px){.subjgrid{grid-template-columns:1fr}.subj.wide{grid-column:auto}}
@@ -432,7 +432,8 @@ const SKILLS = {
   divrem:{name:'Division with remainders'},
   mode:{name:'Mode'}, mean:{name:'Mean'}, median:{name:'Median'}, range:{name:'Range'},
   addfrac:{name:'Adding unlike fractions'}, simplify:{name:'Simplifying fractions'},
-  gcf:{name:'Greatest common factor'}, lcm:{name:'Least common multiple'}, factors:{name:'Counting factors'}
+  gcf:{name:'Greatest common factor'}, lcm:{name:'Least common multiple'}, factors:{name:'Counting factors'},
+  percent:{name:'Percent of a number'}, ratio:{name:'Ratios'}, orderops:{name:'Order of operations'}, exponent:{name:'Exponents'}, triarea:{name:'Area of a triangle'}
 };
 const SKILL_ORDER = Object.keys(SKILLS);
 const BLUEPRINT = ['words','words','mul_round','mul_multi','divword','divword','divrem','divrem','divrem','divrem','mode','mean','median','range','addfrac','addfrac','gcf','lcm','simplify','factors'];
@@ -660,6 +661,48 @@ const GEN = {
       steps:[`List multiples of ${a}: ${ma.join(', ')}.`,`List multiples of ${b}: ${mb.join(', ')}.`,`The first number in both lists is ${l}.`],
       meta:{a,b}};
   },
+  percent(){
+    const p=pick([10,20,25,30,40,50,60,75,80]),b=pick([20,40,60,80,100,120,200,240]),a=p*b/100;
+    return {skill:'percent',text:`What is ${p}% of ${b}?`,ans:String(a),
+      cands:[num(b-a,'found the part that is left over instead'),num(p+b,'added the two numbers'),num(a*10,'put the decimal in the wrong place'),num(a/10,'put the decimal in the wrong place'),num(b/p,'divided instead of finding a part')],
+      pad:()=>num(a+pick([-10,-5,5,10]),'arithmetic slip'),
+      steps:[`${p}% means ${p} out of every 100.`,`Multiply ${b} by ${p}, then divide by 100: ${b} × ${p} = ${b*p}, and ${b*p} ÷ 100 = ${a}.`,`${p}% of ${b} is ${a}.`],
+      meta:{p,b}};
+  },
+  ratio(){
+    let a,b;do{a=rnd(2,6);b=rnd(2,6)}while(a===b);
+    const k=rnd(3,9),have=a*k,ans=b*k;
+    return {skill:'ratio',text:`A recipe uses ${a} cups of flour for every ${b} cups of sugar. If the cook uses ${have} cups of flour, how many cups of sugar does the cook use?`,ans:String(ans),
+      cands:[num(have+b,'added instead of scaling the ratio'),num(have-a+b,'added the same amount to both parts'),num(k,'found how many batches, but not the sugar'),num(ans+b,'made one batch too many'),num(a*b,'multiplied the two parts of the ratio')],
+      pad:()=>num(ans+pick([-b,b,-1,1]),'scaling slip'),
+      steps:[`${have} cups is ${a} cups multiplied by ${k}, so the recipe was made ${k} times.`,`Multiply the sugar the same way: ${b} × ${k} = ${ans}.`,`The cook uses ${ans} cups of sugar.`],
+      meta:{a,b,k}};
+  },
+  orderops(){
+    const a=rnd(2,9),b=rnd(2,9),c=rnd(2,9),paren=Math.random()<.5;
+    const ans=paren?(a+b)*c:a+b*c,bad=paren?a+b*c:(a+b)*c;
+    return {skill:'orderops',text:paren?`What is (${a} + ${b}) × ${c}?`:`What is ${a} + ${b} × ${c}?`,ans:String(ans),
+      cands:[num(bad,paren?'ignored the parentheses':'added before multiplying'),num(a+b+c,'added everything'),num(a*b*c,'multiplied everything'),num(ans+c,'arithmetic slip'),num(ans-c,'arithmetic slip')],
+      pad:()=>num(ans+pick([-2,-1,1,2,10]),'arithmetic slip'),
+      steps:paren?[`The order is: parentheses first, then multiply, then add.`,`Do the parentheses: ${a} + ${b} = ${a+b}.`,`Then multiply: ${a+b} × ${c} = ${ans}.`]:[`The order is: multiply before you add.`,`Multiply first: ${b} × ${c} = ${b*c}.`,`Then add: ${a} + ${b*c} = ${ans}.`],
+      meta:{a,b,c}};
+  },
+  exponent(){
+    const b=rnd(2,9),e=pick([2,3]),ans=Math.pow(b,e),sup=e===2?'²':'³';
+    return {skill:'exponent',text:`What is ${b}${sup}?`,ans:String(ans),
+      cands:[num(b*e,'multiplied the base by the exponent'),num(b+e,'added the base and the exponent'),num(Math.pow(b,e+1),'multiplied one time too many'),num(Math.pow(b,e-1),'multiplied one time too few'),num(b*b+b,'arithmetic slip')],
+      pad:()=>num(ans+pick([-b,b,-2,2]),'arithmetic slip'),
+      steps:[`The small raised number tells how many times to use the base as a factor.`,`${b}${sup} means ${b} multiplied by itself ${e} times.`,e===2?`${b} × ${b} = ${ans}.`:`${b} × ${b} × ${b} = ${b*b} × ${b} = ${ans}.`],
+      meta:{b,e}};
+  },
+  triarea(){
+    const b=2*rnd(2,8),h=rnd(3,12),ans=b*h/2;
+    return {skill:'triarea',text:`A triangle has a base of ${b} cm and a height of ${h} cm. What is its area in square cm?`,ans:String(ans),
+      cands:[num(b*h,'forgot to divide by 2'),num(b+h,'added the base and the height'),num(2*(b+h),'added up the base and height twice'),num(ans+h,'arithmetic slip'),num(ans-h>0?ans-h:ans+2*h,'arithmetic slip')],
+      pad:()=>num(ans+pick([-3,-2,2,3]),'arithmetic slip'),
+      steps:[`A triangle is half of a rectangle with the same base and height.`,`Multiply the base and height: ${b} × ${h} = ${b*h}.`,`Take half: ${b*h} ÷ 2 = ${ans}.`],
+      meta:{b,h}};
+  },
   factors(){
     const N=pick([12,18,20,24,28,30,36,40,42,45,48,50,60]);
     const f=factorsOf(N),c=f.length;
@@ -699,6 +742,8 @@ const GROUPS=[
   {k:'data',label:'Mean, median, mode, range',types:['mode','mean','median','range']},
   {k:'frac',label:'Fractions and factors',types:['addfrac','simplify','gcf','lcm','factors']}
 ];
+const G6={label:'Level 2: Grade 6 skills',types:['percent','ratio','orderops','exponent','triarea']};
+const G5=GROUPS.flatMap(g=>g.types);
 const SKILL_SECTIONS=GROUPS.map(g=>[g.label,g.types]);
 const TEXTY=new Set(['divrem','addfrac','simplify']);
 const norm=s=>String(s).toLowerCase().replace(/remainder/g,'r').replace(/[\s,]/g,'');
@@ -806,7 +851,7 @@ const sessLen=()=>Number(S.settings.sessLen)||15;
 const examLen=()=>Number(S.settings.examLen)||20;
 function activeTypes(){
   const on=GROUPS.filter(g=>S.topics.includes(g.k)).flatMap(g=>g.types);
-  return on.length?on:['divrem'];
+  return (on.length?on:['divrem']).concat(mathOpen()?G6.types:[]);/* earned Grade 6 skills join the mix by themselves */
 }
 function planTypes(mode,n){
   const act=activeTypes();
@@ -1200,8 +1245,10 @@ const canSpeak=()=>'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!
 let voice=null;
 function pickVoice(){
   if(voice)return voice;
-  try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));
-    voice=vs.find(v=>/samantha|ava|allison|zira|jenny|aria|google us/i.test(v.name))||vs[0]||null}catch(e){}
+  try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
+    /* the most natural voice the device has: the newer neural, natural, premium and enhanced voices sound far less robotic than the old ones */
+    const score=v=>(/natural|neural|online/i.test(v.name)?60:0)+(/premium|enhanced|siri/i.test(v.name)?50:0)+(/samantha|ava|allison|aria|jenny|zira|google us|google uk/i.test(v.name)?20:0)+(/^en[-_]US/i.test(v.lang)?10:0)+(v.localService?0:5)-(/espeak|compact|fred|albert|bad news|bells|boing|cellos|good news|jester|organ|trinoids|whisper|wobble|zarvox/i.test(v.name)?80:0);
+    voice=vs.slice().sort((a,b)=>score(b)-score(a))[0]||null}catch(e){}
   return voice;
 }
 function say(...parts){
@@ -1303,6 +1350,70 @@ const SENT={
   argument:'She made a strong argument for a longer recess.',claim:'Every argument starts with a clear claim.',evidence:'Good writers give evidence to back up their ideas.',opinion:'In my opinion, the book was great.',persuade:'I tried to persuade my parents to get a dog.',
   conclusion:'Write a strong conclusion at the end.',civilization:'The ancient civilization built tall pyramids.',ancient:'We learned about ancient Egypt in history.',pharaoh:'The pharaoh was the ruler of ancient Egypt.',pyramid:'A pyramid has triangle sides that meet at a point.'
 };
+/* ----- Level 2: Grade 6 lessons. They open after enough Grade 5 words are passed on the Spelling Practice Exam. ----- */
+const GRADE6=[
+  {id:'g6roots',lv:2,name:'Greek and Latin roots',note:'tele, photo, bio, graph',pat:null,
+   rule:['Many long words are built from roots that come from Greek and Latin. Learn the root and you can spell and understand a whole family of words.','tele = far (telescope). photo = light (photograph). bio = life (biology). graph = write or draw (autograph). meter = measure (thermometer). port = carry (portable, transport).'],
+   tip:'Spell long words in chunks: tele | scope, photo | graph, bio | logy.',
+   words:['telescope','microscope','photograph','autograph','biology','geography','thermometer','portable','transport','audience']},
+  {id:'g6ous',lv:2,name:'The -ous ending',note:'famous, nervous, dangerous',pat:'ous$',
+   rule:['-ous means full of. It sounds like “us,” but it is spelled o-u-s.','Some words just add -ous (danger → dangerous). Some drop a letter first (fame → famous). Some keep the e so the g stays soft (courage → courageous). Mystery changes the y to i (mysterious).'],
+   tip:'Say the ending on purpose: danger-OH-US. Then write o-u-s.',
+   words:['dangerous','famous','nervous','curious','mysterious','delicious','enormous','generous','adventurous','courageous']},
+  {id:'g6ance',lv:2,name:'-ance and -ence',note:'importance, difference, patience',pat:'ance|ence',
+   rule:['Words that end with the sound “ents” are spelled -ance or -ence. There is no sound rule, so learn each word.','A helpful clue: if the word comes from one that ends in -ant (important → importance) or -ent (different → difference), keep the same letter.'],
+   tip:'Pair each word with its cousin: important/importance, different/difference, patient/patience.',
+   words:['importance','distance','appearance','performance','difference','patience','absence','confidence','independence','science']},
+  {id:'g6tricky',lv:2,name:'Grade 6 tricky words',note:'beginning, rhythm, schedule',pat:null,
+   rule:['These words trip up many writers. Find the part that surprises you and mark it.','beginning: double the n (begin → beginning). embarrass: two r and two s. guarantee: gu, then a. rhythm: the only vowel is y. schedule: sch says “sk.” mischief: ends in -ief. calendar: ends in -ar. temperature: tem-per-a-ture. vegetable: veg-e-ta-ble. jewelry: jewel + ry.'],
+   tip:'Say each word in parts on purpose: be-gin-ning, em-bar-rass, rhy-thm.',
+   words:['beginning','embarrass','guarantee','rhythm','schedule','mischief','calendar','temperature','vegetable','jewelry']},
+  {id:'g6read',lv:2,name:'Reading and writing words',note:'character, theme, summarize',pat:null,
+   rule:['These words come up when you read stories and write about them.','character starts with ch but says “k.” sequence uses qu for the “kw” sound. inference is infer + ence. analyze ends in -yze, not -ize. summarize ends in -ize.'],
+   tip:'Make a tiny picture for the odd part: the ch in character is a “k,” and the yze in analyze is the odd one out.',
+   words:['character','theme','sequence','inference','narrator','paragraph','summarize','analyze','compare','contrast']},
+  {id:'g6civics',lv:2,name:'Government and history words',note:'constitution, democracy, citizen',pat:null,
+   rule:['These words come from social studies. Break each one into parts and say the parts out loud.','constitution: con-sti-tu-tion. democracy: demo + cracy. legislature: leg-is-la-ture. amendment: a-mend-ment. immigrant: im-mi-grant.'],
+   tip:'Chant the parts: con-sti-tu-tion, de-moc-ra-cy, leg-is-la-ture.',
+   words:['constitution','democracy','citizen','election','amendment','legislature','continent','economy','culture','immigrant']}
+];
+Object.assign(SENT,{
+  telescope:'We used a telescope to look at the moon.',microscope:'A microscope makes tiny things look big.',photograph:'She took a photograph of the waterfall.',autograph:'The player signed an autograph for me.',biology:'In biology we study living things.',
+  geography:'Geography class is about maps and places.',thermometer:'The thermometer says it is ninety degrees.',portable:'A portable speaker is easy to carry.',transport:'Trucks transport food to the stores.',audience:'The audience clapped after the song.',
+  dangerous:'It is dangerous to swim in a storm.',famous:'The famous singer waved to the crowd.',nervous:'I felt nervous before the big game.',curious:'The curious puppy sniffed every corner.',mysterious:'A mysterious box sat on the porch.',
+  delicious:'The soup smelled delicious.',enormous:'An enormous whale swam by the boat.',generous:'She was generous and shared her lunch.',adventurous:'My adventurous cousin loves to climb.',courageous:'The courageous firefighter saved the cat.',
+  importance:'Sleep is of great importance to growing kids.',distance:'The distance from here to school is two miles.',appearance:'His appearance on stage surprised us.',performance:'The band gave a great performance.',difference:'Can you see the difference between the two pictures?',
+  patience:'Fishing takes a lot of patience.',absence:'Her absence was noticed by the whole class.',confidence:'I answered with confidence.',independence:'The country celebrated its independence.',science:'We did an experiment in science class.',
+  beginning:'We read the beginning of the book aloud.',embarrass:'Please do not embarrass me in front of my friends.',guarantee:'The store will guarantee that the toy works.',rhythm:'The drummer kept a steady rhythm.',schedule:'Our class schedule has math after lunch.',
+  mischief:'The kittens were up to mischief again.',calendar:'Write the date on the calendar.',temperature:'The temperature dropped below freezing.',vegetable:'Broccoli is my favorite vegetable.',jewelry:'She keeps her jewelry in a small box.',
+  character:'The main character is brave and kind.',theme:'The theme of the story is friendship.',sequence:'Put the events in the right sequence.',inference:'Make an inference using clues from the text.',narrator:'The narrator tells the story.',
+  paragraph:'Each paragraph has one main idea.',summarize:'Summarize the chapter in two sentences.',analyze:'We analyze the poem line by line.',compare:'Compare the two stories to see how they match.',contrast:'Contrast the two heroes to show how they differ.',
+  constitution:'The Constitution is the highest law of the United States.',democracy:'In a democracy, people vote for their leaders.',citizen:'A citizen has the right to vote.',election:'The election is held in November.',amendment:'The First Amendment protects free speech.',
+  legislature:'The state legislature makes new laws.',continent:'Africa is a continent.',economy:'A strong economy has many jobs.',culture:'Food is an important part of culture.',immigrant:'My great-grandfather was an immigrant.'
+});
+/* ----- levels: more content opens when enough of the current content is mastered (a test pass or a clean run is never taken back) ----- */
+const LV_NEED=.6,everT=a=>!!a&&a.some(x=>x.t&&x.ok);
+function mathProven(){
+  const run={},ok=new Set();
+  S.sessions.slice().sort((a,b)=>a.ts-b.ts).forEach(x=>{if(subjOf(x)!=='math')return;(x.items||[]).forEach(i=>{const t=i.t;if(!G5.includes(t))return;if(i.ok&&!i.h){run[t]=(run[t]||0)+1;if(run[t]>=5)ok.add(t)}else run[t]=0})});
+  return ok;
+}
+function lvInfo(sub){
+  const mk=(have,total,unit,name,fresh,how)=>{const need=Math.ceil(total*LV_NEED);return{have:Math.min(have,total),total,need,unit,name,fresh,how:how(need),open:have>=need}};
+  if(sub==='spell'){const st=wordStats(),ws=[...new Set(LESSONS.flatMap(l=>l.words))];return mk(ws.filter(w=>everT(st[w])).length,ws.length,'words','Level 2: Grade 6 spelling','six new lessons: roots, -ous, -ance and -ence, tricky words, reading words and history words',n=>`Pass ${n} words on the Spelling Practice Exam`)}
+  if(sub==='es'){const st=esStats(),ws=ES_ALL.filter(w=>w.lv===1);return mk(ws.filter(w=>everT(st[w.id])).length,ws.length,'words','Level 2: more Spanish','six new lessons: the house, clothes, the town, describing words, more verbs and question words',n=>`Pass ${n} words on the Spanish Test`)}
+  if(sub==='geo'){const st=geoStats();return mk(STATES.filter(x=>everT(st[x.ab])).length,STATES.length,'states','Level 2: abbreviations and regions','two new games: State Abbreviations and Which Region',n=>`Pass ${n} states on the Capitals Test`)}
+  if(sub==='fb'){const inf=nflInfo(nflSess());return mk(RULES.filter(r=>inf.mastered.has('r:'+r.id)).length,RULES.length,'rules','Pro Rules','twelve harder rules in Rookie Rules: penalties, challenges, the two-minute warning and more',n=>`Master ${n} rules (right twice in a row)`)}
+  return mk(mathProven().size,G5.length,'skills','Level 2: Grade 6 math','five new skills: percents, ratios, order of operations, exponents and triangle area',n=>`Get 5 right in a row with no hints on ${n} skills`);
+}
+const lvOpen=sub=>lvInfo(sub).open;
+const spOpen=()=>lvOpen('spell'),esOpen=()=>lvOpen('es'),geoOpen=()=>lvOpen('geo'),fbOpen=()=>lvOpen('fb'),mathOpen=()=>lvOpen('math');
+function lvCard(sub){
+  const o=lvInfo(sub),p=Math.round(100*Math.min(o.have,o.need)/o.need);
+  if(o.open)return`<section class="card lvcard open"><div class="row between"><h3>${o.name}</h3><span class="pill">Open</span></div><p class="mute">You earned it. It adds ${o.fresh}.</p></section>`;
+  return`<section class="card lvcard"><div class="row between"><h3>${o.name}</h3><span class="pill plain">Locked</span></div><p class="mute">It adds ${o.fresh}. ${o.how} to open it (${o.have} so far).</p><span class="track2" role="img" aria-label="${o.have} of ${o.need}"><span class="fill" style="width:${p}%"></span></span></section>`;
+}
+
 const SP_GAMES={
   cards:{name:'Look, Cover, Write',d:'Study a word, cover it, then write it from memory. It is the best way to learn a word.',ic:'cards',lead:1},
   test:{name:'Spelling Practice Exam',d:'Hear each word and a sentence, then type it. No hints, like the real test.',ic:'trophy'},
@@ -1315,7 +1426,7 @@ const SP_GAMES={
 };
 const SP_ERR={blank:'Left blank',missing:'Left out a letter',extra:'Added an extra letter',swap:'Swapped two letters',vowel:'Wrong vowel',otherl:'Wrong letter',double:'Doubled a letter the wrong way',ie:'Mixed up ie and ei',ending:'Wrong word ending'};
 const customLists=()=>store.get('bl.lists',[]);
-const spLists=()=>LESSONS.concat(customLists());
+const spLists=()=>LESSONS.concat(spOpen()?GRADE6:[],customLists());
 const spellSess=()=>S.sessions.filter(s=>subjOf(s)==='spell');
 const allWords=()=>[...new Set(spLists().flatMap(l=>l.words))];
 const sentOf=w=>SENT[w]||null;
@@ -1674,6 +1785,21 @@ const RULES=[
   R('games','How many regular-season games does each team play?',['12','14','17','20'],'17','Each team plays 17 games, with one week off (a bye week).'),
   R('sb','What is the NFL championship game called?',['The Super Bowl','The World Series','The Final Four','The Stanley Cup'],'The Super Bowl','The AFC champion plays the NFC champion in the Super Bowl.')
 ];
+const RULES2=[
+  R('dgame','A team does not snap the ball before the play clock runs out. The penalty is called delay of game. How many yards is it?',['5','10','15','1'],'5','Delay of game costs the offense 5 yards.'),
+  R('hold','An offensive lineman grabs a defender to stop him. That penalty is called holding. How many yards is it?',['10','5','15','20'],'10','Offensive holding is a 10-yard penalty.'),
+  R('dpi','A defender interferes with a receiver while the pass is in the air. In the NFL, where does the ball go?',['Where the foul happened','Back to the line of scrimmage','To the 50-yard line','To the 1-yard line'],'Where the foul happened','Pass interference is a spot foul, and the offense also gets an automatic first down.'),
+  R('onside','Why does a team try an onside kick?',['To get the ball back right away','To score a field goal','To stop the clock for halftime','To switch sides'],'To get the ball back right away','The ball must go at least 10 yards before the kicking team can touch it, so the kicking team has a small chance to recover it.'),
+  R('touchback','A punt rolls into the end zone and stays there. Where does the other team start?',['At its own 20-yard line','At the 50-yard line','At the 1-yard line','At its own 10-yard line'],'At its own 20-yard line','That is a touchback. The other team starts at its own 20-yard line.'),
+  R('challenge','A coach throws a red flag onto the field. What is the coach asking for?',['A review of the call','A timeout','A coin toss','A penalty on his own team'],'A review of the call','The red flag is a challenge. The officials look at the video replay.'),
+  R('twomin','The two-minute warning is a stop in the game. In which quarters does it happen?',['The second and the fourth','The first and the third','Only the fourth','Every quarter'],'The second and the fourth','It happens when two minutes are left in each half.'),
+  R('scrim','What is the imaginary line where the ball is placed before each play?',['The line of scrimmage','The goal line','The sideline','The 50-yard line'],'The line of scrimmage','The line of scrimmage is where the ball sits before the snap.'),
+  R('xpdist','In the NFL, the extra point is snapped from the 15-yard line. About how long is that kick?',['33 yards','15 yards','50 yards','10 yards'],'33 yards','The goal posts are behind the end zone, so the kick is about 33 yards.'),
+  R('rough','The quarterback has already thrown the ball, and a defender hits him late. That penalty is called...',['Roughing the passer','Offside','Delay of game','False start'],'Roughing the passer','Roughing the passer protects the quarterback. It costs the defense 15 yards.'),
+  R('feet','To make a catch in the NFL, how many feet must the receiver get down in bounds?',['Two','One','Three','None'],'Two','A receiver needs both feet in bounds, with control of the ball.'),
+  R('playoff','How many teams from each conference make the NFL playoffs?',['7','4','6','12'],'7','Seven teams from the AFC and seven from the NFC make the playoffs.')
+];
+const rulePool=()=>RULES.concat(fbOpen()?RULES2:[]);
 const FB_CHEERS=['Touchdown!','First down!','Great catch!','Nice throw!','Hut hut hike!','Big play!'];
 const NFL_DAILY=3;
 const fbDay=()=>dayKey(nowMs());
@@ -1694,7 +1820,7 @@ function nflInfoNow(list){
   const teamsM=TEAMS.filter(t=>mastered.has(t.id));
   const divsDone=DIVS.filter(d=>teamsIn(d).every(t=>mastered.has(t.id)));
   const confsDone=['AFC','NFC'].filter(c=>TEAMS.filter(t=>t.conf===c).every(t=>mastered.has(t.id)));
-  const rulesM=RULES.filter(r=>mastered.has('r:'+r.id));
+  const rulesM=RULES.concat(RULES2).filter(r=>mastered.has('r:'+r.id));
   const all=teamsM.length===TEAMS.length;
   const bonus=divsDone.length*10+confsDone.length*25+(all?50:0)+Math.floor(rulesM.length/8)*5;
   return{att,mastered,level,teamsM,divsDone,confsDone,rulesM,all,bonus};
@@ -1767,7 +1893,7 @@ function pickTeamQs(n){
 }
 function pickRules(n){
   const inf=nflInfo(nflSess());
-  return weightedPick(RULES,r=>LV_W[inf.level['r:'+r.id]||'n'],n).map(r=>({k:'r:'+r.id,c:'rules',prompt:r.q,opts:r.opts.length===4?shuffle(r.opts):r.opts,ans:r.a,why:r.why}));
+  return weightedPick(rulePool(),r=>LV_W[inf.level['r:'+r.id]||'n'],n).map(r=>({k:'r:'+r.id,c:'rules',prompt:r.q,opts:r.opts.length===4?shuffle(r.opts):r.opts,ans:r.a,why:r.why}));
 }
 let nq=null,fd=null,fbres=null;
 function startQuiz(game){
@@ -1978,6 +2104,7 @@ function mathView(){
   ${subjHero('math')}${braceletHtml('math')}
   <div class="sect">Practice one skill</div>
   ${SKILL_SECTIONS.map(([t,ks])=>`<div class="sect" style="padding-top:0;color:var(--accent)">${t}</div><section class="skills">${ks.map(skill).join('')}</section>`).join('')}
+  ${lvCard('math')}${mathOpen()?`<div class="sect" style="padding-top:0;color:var(--accent)">${G6.label}</div><section class="skills">${G6.types.map(skill).join('')}</section>`:''}
   ${tabbar('math')}`;
 }
 
@@ -2079,6 +2206,7 @@ function spellView(){
   <section class="modes">${Object.entries(SP_GAMES).filter(([k])=>k!=='test').map(([k,g])=>`<button class="mode ${g.lead?'lead':''}" data-act="spgame" data-v="${k}"><span class="ic">${ICON[g.ic]}</span><span><h3>${g.name}</h3><span class="d">${g.d}</span></span>${ICON.next}</button>`).join('')}</section>
   <div class="sect">Lessons</div>
   <section class="skills">${LESSONS.map(card).join('')}</section>
+  ${lvCard('spell')}${spOpen()?`<div class="sect">Level 2: Grade 6 lessons</div><section class="skills">${GRADE6.map(card).join('')}</section>`:''}
   ${custom.length?`<div class="sect">My lists</div><section class="skills">${custom.map(card).join('')}</section>`:''}
   <div class="sect">Mixed practice</div>
   <section class="modes">
@@ -2261,6 +2389,7 @@ function fbView(){
   <div class="sect">Play</div>
   <section class="modes">${Object.entries(FB_GAMES).map(([k,x])=>g(k,x)).join('')}
     <button class="mode" data-act="fbstudy"><span class="ic">${ICON.cards}</span><span><h3>Meet the Teams</h3><span class="d">Flip through the team cards. No score, just learning.</span></span>${ICON.next}</button></section>
+  ${lvCard('fb')}
   <div class="sect">Your card collection</div>
   <section class="card"><p class="mute">Master a team (right twice in a row with no help) to win its card. Gold dots are teams you are learning.</p>
   ${DIVS.map(d=>`<div class="row between"><b>${d}</b>${dprog(d,inf)}</div><div class="tcards">${teamsIn(d).map(t=>{const lv=inf.level[t.id],got=inf.mastered.has(t.id);
@@ -2361,7 +2490,9 @@ const GEO_GAMES={
   map:{name:'Find the State',d:'Tap the right state on the map.',ic:'search'},
   pcap:{name:'Pick the Capital',d:'Choose the right capital from four.',ic:'puzzle'},
   pstate:{name:'Pick the State',d:'Which state has this capital?',ic:'puzzle'},
-  fl:{name:'Florida Quiz',d:'Our home state: places, nature, space, football and more.',ic:'sun'}
+  fl:{name:'Florida Quiz',d:'Our home state: places, nature, space, football and more.',ic:'sun'},
+  abbr:{name:'State Abbreviations',d:'Pick the two-letter postal code for each state.',ic:'puzzle'},
+  rgn:{name:'Which Region',d:'Pick the part of the country each state is in.',ic:'search'}
 };
 /* ----- Florida corner (each fact was checked against sources listed in the README) ----- */
 const FL_FACTS=[
@@ -2438,6 +2569,8 @@ function geoBuild(game,region,only){
     if(game==='wstate')return Object.assign(b,{kind:'type',prompt:`${s.cap} is the capital of which state?`,ans:s.name,accept:[]});
     if(game==='pcap')return Object.assign(b,{kind:'mc',prompt:`What is the capital of ${s.name}?`,ans:s.cap,choices:shuffle([s.cap,...near(s,'cap')]),show:s.ab});
     if(game==='pstate')return Object.assign(b,{kind:'mc',prompt:`${s.cap} is the capital of which state?`,ans:s.name,choices:shuffle([s.name,...near(s,'name')])});
+    if(game==='abbr')return Object.assign(b,{k:'a:'+s.ab,kind:'mc',prompt:`What is the postal abbreviation for ${s.name}?`,ans:s.ab,choices:shuffle([s.ab,...near(s,'ab')]),why:`${s.name} is ${s.ab}.`});
+    if(game==='rgn')return Object.assign(b,{k:'r:'+s.ab,kind:'mc',prompt:`Which part of the country is ${s.name} in?`,ans:REGIONS[s.r],choices:shuffle([REGIONS[s.r],...shuffle(Object.keys(REGIONS).filter(k=>k!==s.r)).slice(0,3).map(k=>REGIONS[k])]),why:`${s.name} is in the ${REGIONS[s.r]}.`});
     return Object.assign(b,{kind:'map',prompt:`Tap ${s.name} on the map.`,ans:s.ab,why:`${s.name} is here. Its capital is ${s.cap}.`});
   });
 }
@@ -2452,6 +2585,8 @@ function geoRight(q,v){
 }
 function geoErr(q,v){
   if(q.fl)return 'Missed a Florida fact';
+  if(String(q.k).startsWith('a:'))return 'Mixed up two abbreviations';
+  if(String(q.k).startsWith('r:'))return 'Wrong part of the country';
   if(q.kind==='map'){const o=stateBy(v);return o&&o.r===q.state.r?'Close, but a different state':'Wrong part of the map'}
   const g=gnorm(v),asksState=q.prompt.includes('which state');
   if(q.kind==='type'){
@@ -2517,6 +2652,7 @@ function geoView(){
   <section class="modes"><button class="mode" data-act="gstudy"><span class="ic">${ICON.cards}</span><span><h3>Flash Cards</h3><span class="d">Flip through the states and capitals. No score, just learn.</span></span>${ICON.next}</button></section>
   <div class="sect">Play</div>
   <section class="modes">${['wcap','wstate','map','pcap','pstate'].map(gm).join('')}</section>
+  ${lvCard('geo')}${geoOpen()?`<div class="sect">Level 2</div><section class="modes">${['abbr','rgn'].map(gm).join('')}</section>`:''}
   ${subjHero('geo')}${mapCard()}
   <p class="mute" style="padding-inline:6px">A state turns green when you pass it on the Capitals Test.</p>
   ${tabbar('geo')}`;
@@ -3453,7 +3589,16 @@ const ES_LESSONS=[
   {id:'clase',name:'Class phrases',note:'no entiendo, más despacio',words:[['no entiendo','I do not understand'],['más despacio, por favor','slower, please'],['repite, por favor','please repeat'],['tengo una pregunta','I have a question'],['abre el libro','open the book'],['levanta la mano','raise your hand'],['escucha','listen'],['siéntate','sit down'],['lo siento','I am sorry'],['¿qué significa?','what does it mean?']]},
   {id:'paises',name:'Hispanic heritage: capitals',note:'Madrid, Lima, Bogotá',words:[['Ciudad de México','capital of Mexico'],['Madrid','capital of Spain'],['Bogotá','capital of Colombia'],['Buenos Aires','capital of Argentina'],['Lima','capital of Peru'],['Santiago','capital of Chile'],['La Habana','capital of Cuba'],['San Juan','capital of Puerto Rico'],['San José','capital of Costa Rica'],['Santo Domingo','capital of the Dominican Republic'],['Caracas','capital of Venezuela'],['Quito','capital of Ecuador']]}
 ];
-ES_LESSONS.forEach(l=>{l.words=l.words.map(([es,en])=>({id:l.id+'.'+es,es,en,lesson:l.id}))});
+const ES2=[
+  {id:'casa',lv:2,name:'The house',note:'la cocina, la puerta, la cama',words:[['la casa','house'],['la cocina','kitchen'],['el baño','bathroom'],['el dormitorio','bedroom'],['la sala','living room'],['la puerta','door'],['la ventana','window'],['la mesa','table'],['la silla','chair'],['la cama','bed']]},
+  {id:'ropa',lv:2,name:'Clothes',note:'la camisa, los zapatos, el abrigo',words:[['la camisa','shirt'],['los pantalones','pants'],['los zapatos','shoes'],['los calcetines','socks'],['el sombrero','hat'],['la chaqueta','jacket'],['el vestido','dress'],['la falda','skirt'],['la gorra','cap'],['el abrigo','coat']]},
+  {id:'ciudad',lv:2,name:'The town',note:'la calle, la tienda, el parque',words:[['la ciudad','city'],['la calle','street'],['la tienda','store'],['el parque','park'],['la biblioteca','library'],['el hospital','hospital'],['el restaurante','restaurant'],['el mercado','market'],['el museo','museum'],['el banco','bank']]},
+  {id:'describir',lv:2,name:'Describing words',note:'grande, pequeño, feliz',words:[['grande','big'],['pequeño','small'],['rápido','fast'],['lento','slow'],['nuevo','new'],['viejo','old'],['bonito','pretty'],['feliz','happy'],['triste','sad'],['divertido','fun']]},
+  {id:'verbos2',lv:2,name:'More action words',note:'comer, beber, correr',words:[['comer','to eat'],['beber','to drink'],['correr','to run'],['saltar','to jump'],['cantar','to sing'],['bailar','to dance'],['jugar','to play'],['dormir','to sleep'],['vivir','to live'],['abrir','to open']]},
+  {id:'preguntas',lv:2,name:'Question words',note:'¿qué?, ¿dónde?, ¿cuándo?',words:[['¿qué?','what?'],['¿quién?','who?'],['¿dónde?','where?'],['¿cuándo?','when?'],['¿por qué?','why?'],['¿cómo?','how?'],['¿cuánto?','how much?'],['¿cuál?','which one?']]}
+];
+ES_LESSONS.push(...ES2);
+ES_LESSONS.forEach(l=>{l.words=l.words.map(([es,en])=>({id:l.id+'.'+es,es,en,lesson:l.id,lv:l.lv||1}))});
 const ES_ALL=ES_LESSONS.flatMap(l=>l.words);
 const esWord=id=>ES_ALL.find(w=>w.id===id);
 const esn=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[¿¡?!.,]/g,'').replace(/\s+/g,' ').trim();
@@ -3470,7 +3615,7 @@ const ES_GAMES={
 };
 const esLesson=()=>ES_LESSONS.find(l=>l.id===S.eslesson)||ES_LESSONS[0];
 function esPool(){
-  if(S.eslesson==='all')return ES_ALL;
+  if(S.eslesson==='all')return ES_ALL.filter(w=>w.lv===1||esOpen());
   if(S.eslesson==='tricky'){const st=esStats(),t=ES_ALL.filter(w=>esLevel(st[w.id])==='l');return t.length>=4?t:ES_ALL}
   return esLesson().words;
 }
@@ -3490,7 +3635,7 @@ function sayEs(t){
   try{
     const ss=window.speechSynthesis;ss.cancel();
     const vs=ss.getVoices().filter(v=>/^es[-_]/i.test(v.lang));
-    esVoice=esVoice||vs.find(v=>/es[-_](US|MX)/i.test(v.lang))||vs[0]||null;
+    const sc=v=>(/natural|neural|online/i.test(v.name)?60:0)+(/premium|enhanced|siri|monica|paulina|google/i.test(v.name)?30:0)+(/es[-_](US|MX)/i.test(v.lang)?10:0)+(v.localService?0:5)-(/espeak|compact/i.test(v.name)?80:0);esVoice=esVoice||vs.slice().sort((a,b)=>sc(b)-sc(a))[0]||null;
     const u=new SpeechSynthesisUtterance(t);u.lang=esVoice?esVoice.lang:'es-MX';u.rate=.8;if(esVoice)u.voice=esVoice;ss.speak(u);
   }catch(e){}
 }
@@ -3582,7 +3727,8 @@ function esView(){
   <section class="card"><div class="row between"><h3>Your words</h3><span class="pill">${m} of ${ES_ALL.length} mastered</span></div><p class="mute">Mastered means right on a Spanish Test. All the games use the words from <b>${esc(cur)}</b>. Pick a different set below.</p></section>
   <div class="sect">Games</div><section class="modes">${Object.entries(ES_GAMES).filter(([k])=>k!=='test').map(gm).join('')}
     <button class="mode" data-act="esstudy"><span class="ic">${ICON.cards}</span><span><h3>Flash Cards</h3><span class="d">Flip, listen and learn the words. No score.</span></span>${ICON.next}</button></section>
-  <div class="sect">Lessons</div><section class="skills">${ES_LESSONS.map(lcard).join('')}</section>
+  <div class="sect">Lessons</div><section class="skills">${ES_LESSONS.filter(l=>!l.lv).map(lcard).join('')}</section>
+  ${lvCard('es')}${esOpen()?`<div class="sect">Level 2: more Spanish</div><section class="skills">${ES_LESSONS.filter(l=>l.lv).map(lcard).join('')}</section>`:''}
   <div class="sect">Mixed practice</div><section class="skills">
     <button class="skill ${S.eslesson==='tricky'?'cur':''}" data-act="eslesson" data-v="tricky"><b>Tricky words</b><small>The words that need more practice</small></button>
     <button class="skill ${S.eslesson==='all'?'cur':''}" data-act="eslesson" data-v="all"><b>Everything</b><small>All ${ES_ALL.length} words</small></button></section>
@@ -4557,6 +4703,8 @@ ROOMGROUPS[2][2].push('calendar');
 .dn{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;background:var(--good-bg);color:var(--good);font:800 .68rem/1.6 var(--f-ui);font-style:normal;letter-spacing:.02em;vertical-align:middle}
 button.pbi{font:inherit;color:inherit;cursor:pointer}
 .mrv{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lvcard .track2{display:block;background:var(--accent-soft);border-radius:8px;height:10px;overflow:hidden;margin-top:6px}.lvcard .track2 .fill{display:block;height:100%;background:var(--accent);border-radius:8px}
+.lvcard.open{border-left:6px solid var(--good,#2fbf71)}
 .rvcard{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);border-left:6px solid var(--accent)}
 .rvcard b{display:block}.rvcard span.s{color:var(--mute);font-size:.9rem;font-weight:600}
 `;document.head.appendChild(s)})();
@@ -4583,7 +4731,7 @@ function withPlaybook(sub,stars,act){
 const mathActOf=(r,items)=>r.rv?'math:review':'math:'+(r.mode==='guided'&&r.skill?'skill-'+r.skill:r.mode);
 
 /* ----- spaced review: items missed (or needing help) come back after 1, 3, 7, 14 and 30 days, until five clean answers in a row ----- */
-const SRS_GAPS=[1,3,7,14,30];
+const SRS_GAPS=[1,3,7,14,30],FRESH_GAPS=[14,30,90];
 function srsAttempts(sub){
   const m=new Map();
   S.sessions.slice().sort((a,b)=>b.ts-a.ts).forEach(s=>{
@@ -4601,7 +4749,12 @@ function srsDue(sub){
   const today=dayNo(nowMs()),out=[];
   srsAttempts(sub).forEach((atts,key)=>{
     let streak=0;for(const a of atts){if(a.ok&&!a.h)streak++;else break}
-    if(streak>=5||!atts.slice(0,10).some(a=>!a.ok||a.h))return;
+    if(streak>=5||!atts.slice(0,10).some(a=>!a.ok||a.h)){
+      /* kept fresh: a mastered item comes back after 2 weeks, then 1 month, then every 3 months. A miss puts it back on the short schedule. */
+      if(streak<2)return;
+      const due=dayNo(atts[0].ts)+FRESH_GAPS[Math.min(streak-2,2)];
+      out.push({key,over:today-due,streak,due,fresh:true});return;
+    }
     const due=dayNo(atts[0].ts)+SRS_GAPS[Math.min(streak,4)];
     out.push({key,over:today-due,streak,due});
   });
@@ -4641,7 +4794,7 @@ Object.defineProperty(GEO_GAMES,'review',{value:{name:'Spaced review',d:'States 
 const REVIEW_NAME={math:'questions',spell:'words',es:'words',geo:'states'};
 function reviewCard(sub){
   const n=reviewItems(sub).length,col=SUBCOL[sub];
-  if(n)return`<section class="rvcard" style="border-left-color:${col[0]}"><div><b>Spaced review: ${n} ${n===1?REVIEW_NAME[sub].replace(/s$/,''):REVIEW_NAME[sub]} due</b><span class="s">These come back right when your brain is about to forget them.</span></div><button class="btn" data-act="rvstart" data-v="${sub}">Start review</button></section>`;
+  if(n)return`<section class="rvcard" style="border-left-color:${col[0]}"><div><b>Spaced review: ${n} ${n===1?REVIEW_NAME[sub].replace(/s$/,''):REVIEW_NAME[sub]} due</b><span class="s">These come back right when your brain is about to forget them. Mastered ones return after 2 weeks, 1 month and 3 months to keep them fresh.</span></div><button class="btn" data-act="rvstart" data-v="${sub}">Start review</button></section>`;
   const nx=srsNextDay(sub);
   return`<section class="rvcard" style="border-left-color:${col[0]}"><div><b>Spaced review</b><span class="s">${nx===null?'Nothing to review yet. Misses and hints show up here later.':`Nothing due today. Your next review is in ${nx} day${nx===1?'':'s'}.`}</span></div></section>`;
 }
@@ -4710,7 +4863,7 @@ function mountRoom3d(){
 }
 DECOR.push(mountRoom3d);
 let load3dOnce=null;
-function load3d(){return load3dOnce||(load3dOnce=import('./room3d.js?v=r7-8'))}
+function load3d(){return load3dOnce||(load3dOnce=import('./room3d.js?v=r7-9'))}
 
 /* ----- the 3D portrait on the home card and in the closet; the flat drawing stays if the browser cannot do 3D ----- */
 const PORT={cache:new Map(),fail:false};
@@ -5185,7 +5338,7 @@ function sayParts(parts){
       const u=new SpeechSynthesisUtterance(t);
       if(lang==='es'){
         const vs=ss.getVoices().filter(v=>/^es[-_]/i.test(v.lang));
-        esVoice=esVoice||vs.find(v=>/es[-_](US|MX)/i.test(v.lang))||vs[0]||null;
+        const sc=v=>(/natural|neural|online/i.test(v.name)?60:0)+(/premium|enhanced|siri|monica|paulina|google/i.test(v.name)?30:0)+(/es[-_](US|MX)/i.test(v.lang)?10:0)+(v.localService?0:5)-(/espeak|compact/i.test(v.name)?80:0);esVoice=esVoice||vs.slice().sort((a,b)=>sc(b)-sc(a))[0]||null;
         u.lang=esVoice?esVoice.lang:'es-MX';if(esVoice)u.voice=esVoice;u.rate=.8;
       }else{u.lang='en-US';const v=pickVoice();if(v)u.voice=v;u.rate=.9}
       ss.speak(u);
@@ -5285,9 +5438,9 @@ function r6act(a,v,d){
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 </script>
-<script src="catalog.js?v=r7-8"></script>
-<script src="usmap.js?v=r7-8"></script>
-<script src="world.js?v=r7-8"></script>
+<script src="catalog.js?v=r7-9"></script>
+<script src="usmap.js?v=r7-9"></script>
+<script src="world.js?v=r7-9"></script>
 <script>
 if(typeof worldPointers!=='function'||typeof CAT==='undefined'||typeof usMap!=='function'){
   document.getElementById('app').innerHTML='<section class="card" style="margin:24px"><h2>One more step</h2><p>Part of the lab did not load. Connect to the internet, then reload this page. Your practice is saved.</p></section>';

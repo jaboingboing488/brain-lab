@@ -65,6 +65,7 @@ runs = [
   ('family sign-in', 'signin.js', ['--now', NOW, '--seed', os.path.join(S, 'linked.json')]),
   ('a new device needs only email and password', 'newdevice.js', ['--now', NOW]),
   ('3D portrait, no flat view button', 'portrait.js', ['--now', NOW, '--size', '820x900']),
+  ('levels unlock, never re-lock, and refreshers return', 'levels.js', ['--now', NOW, '--size', '500x900']),
   ('speed with a long history', 'speed.js', ['--now', NOW]),
   ('3D memory stays level', 'gpu.js', ['--now', '2026-11-29T12:00:00-05:00', '--size', '820x900']),
   ('rooms, drawer, surfaces, Christmas and presents', 'rooms.js', ['--now', '2026-12-03T20:00:00-05:00']),

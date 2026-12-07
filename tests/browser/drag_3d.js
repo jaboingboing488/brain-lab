@@ -10,4 +10,5 @@ drag('me',R3.inst.point(-.25,.72,-.6));let L=layout();R.bed=L.me;need(L.me.on===
 await wait(200);
 drag('me',R3.inst.point(1.0,0,1.2));L=layout();R.floor=L.me;need(L.me.on===''&&L.me.y===0,'3D: back to the floor '+JSON.stringify(L.me));
 await wait(200);
+if(layout().tree){drag('tree',R3.inst.point(-1.7,0,1.3));await wait(200)}/* the full tree can hide the lamp, so move it aside first */
 drag('lamp:basic',R3.inst.point(1.45,.7,-1.93));L=layout();R.lamp=L['lamp:basic'];need(L['lamp:basic'].on==='f:dresser','3D: lamp onto the dresser '+JSON.stringify(L['lamp:basic']));
