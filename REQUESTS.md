@@ -218,3 +218,7 @@ This file is public, so it holds no last names, school, teacher, grades or perso
 |---|---|
 | Remove the parent PIN; the only way into the Parent area is email and password | Built, sandbox-checked |
 | A phone that has never had the family link can sign in | Built, sandbox-checked; needs one sign-in on a connected device first |
+| No password on every visit to the Parent area | Built, sandbox-checked |
+| 3D portrait on the home card and in the closet | Built, sandbox-checked |
+| Remove the Flat view button | Built |
+| Correct grammar and punctuation on the site, the weekly email and the weekly report | Built, sandbox-checked |

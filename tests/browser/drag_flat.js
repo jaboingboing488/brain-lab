@@ -1,5 +1,5 @@
 const R=window.RESULT;R.fail=[];const need=(ok,m)=>{if(!ok)R.fail.push(m)};
-S.home='iPad';store.set('bl.home','iPad');store.set('bl.room3d',false);S.arrange=true;S.view='room';render();
+S.home='iPad';store.set('bl.home','iPad');R3.fail=true;/* a browser that cannot do 3D */S.arrange=true;S.view='room';render();
 const svg=()=>document.querySelector('.roomcard svg.roomsvg');
 const pt=(vx,vy)=>{const r=svg().getBoundingClientRect();return{clientX:r.left+vx/780*r.width,clientY:r.top+vy/330*r.height}};
 const ev=(t,el,p)=>el.dispatchEvent(new PointerEvent(t,Object.assign({bubbles:true,cancelable:true,button:0,pointerId:1,isPrimary:true},p)));

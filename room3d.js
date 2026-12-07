@@ -50,7 +50,7 @@ function weaveTex(base){
 }
 function svgTex(svg,w,h,bg){
   const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
-  const im=new Image();im.onload=()=>{const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,w,h)}g.drawImage(im,0,0,w,h);t.needsUpdate=true};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  const im=new Image();t.userData.ready=new Promise(done=>{im.onerror=done;im.onload=()=>{const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,w,h)}g.drawImage(im,0,0,w,h);t.needsUpdate=true;done()}});im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   return t;
 }
 /* project a flat drawing onto a head-sized shape as seen from the front (art units: head centre 60,58; 0.005 per unit) */
@@ -598,6 +598,41 @@ function buildAvatar(a,pal){
   G.userData={head,armL:arms[0],armR:arms[1],body,torso};
   G.userData.legs=legs;
   return G;
+}
+
+/* ================= the portrait: the same figure as in the room, for the home card and the closet ================= */
+const SVGU=.46,U3=.0145;/* closet artwork units to the figure's own */
+let snap=null;
+function snapRenderer(){
+  if(snap)return snap;
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  const scene=new THREE.Scene();
+  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.55;
+  const key=new THREE.DirectionalLight('#FFF3E0',2.4);key.position.set(-1.6,3.6,3.2);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+  Object.assign(key.shadow.camera,{left:-1.4,right:1.4,top:2.4,bottom:-1,near:.5,far:12});key.shadow.bias=-.0006;key.shadow.normalBias=.012;scene.add(key);
+  const rim=new THREE.DirectionalLight('#9FC4FF',1.5);rim.position.set(2,2.4,-2.6);scene.add(rim);
+  const fill=new THREE.DirectionalLight('#DDEBFF',.5);fill.position.set(2.4,1,2.4);scene.add(fill);
+  snap={renderer,scene,group:null};
+  return snap;
+}
+function freeTree(o){o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material)[].concat(n.material).forEach(m=>{['map','bumpMap','normalMap','roughnessMap','alphaMap'].forEach(k=>{if(m[k])m[k].dispose()});m.dispose()})})}
+/* data = {avatar, pal} as for the room; w and h are pixels. Resolves to a new canvas, framed like the flat closet drawing (120 x 130). */
+export async function avatarPortrait(data,w,h){
+  const g=buildAvatar(data.avatar,data.pal),waits=[];
+  g.traverse(n=>{if(n.material)[].concat(n.material).forEach(m=>{if(m.map&&m.map.userData.ready)waits.push(m.map.userData.ready)})});
+  await Promise.all(waits);
+  const S=snapRenderer();
+  if(S.group){S.scene.remove(S.group);freeTree(S.group)}
+  S.group=g;g.rotation.y=.22;S.scene.add(g);g.updateMatrixWorld(true);
+  const base=(115-130*SVGU)*U3,tall=new THREE.Box3().setFromObject(g.userData.head).max.y+2*U3;
+  const top=Math.max(115*U3,tall),vh=top-base,vw=vh*w/h;/* a tall hat widens the view instead of being cut off */
+  const cam=new THREE.OrthographicCamera(-vw/2,vw/2,vh/2,-vh/2,.1,20);
+  cam.position.set(0,base+vh/2,6);cam.lookAt(0,base+vh/2,0);
+  S.renderer.setPixelRatio(1);S.renderer.setSize(w,h,false);S.renderer.render(S.scene,cam);
+  const out=document.createElement('canvas');out.width=w;out.height=h;out.getContext('2d').drawImage(S.renderer.domElement,0,0);
+  return out;
 }
 
 /* ================= the viewer ================= */

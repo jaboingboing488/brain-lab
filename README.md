@@ -10,7 +10,7 @@ A practice and exam-simulator site for a 5th grader. Static files, no build step
 - **Football Club** (extra, just for fun): NFL teams, divisions, rules, a card collection and closet prizes. Parent setting can hide it.
 - **Rewards**: stars, day streak, bracelet badges, a space-journey progress bar, high scores and a closet avatar
 - **Fun facts**: dinosaurs, NFL and the Lions, Madden, Minecraft, Pokémon and space (sources below)
-- **Parent area**: opens with the family email and password. Score history with a goal line, accuracy by skill, "right with no hint" percent, mistake patterns, practice log, print summary, settings.
+- **Parent area**: sign in once per device with the family email and password. Score history with a goal line, accuracy by skill, "right with no hint" percent, mistake patterns, practice log, print summary, settings.
 - Progress syncs through Firestore, and a copy stays in the browser so it works offline.
 
 ## What is inside

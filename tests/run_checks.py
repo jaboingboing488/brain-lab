@@ -64,6 +64,7 @@ runs = [
   ('two devices agree and stop writing', 'two_devices.js', ['--now', NOW]),
   ('family sign-in', 'signin.js', ['--now', NOW, '--seed', os.path.join(S, 'linked.json')]),
   ('a new device needs only email and password', 'newdevice.js', ['--now', NOW]),
+  ('3D portrait, no flat view button', 'portrait.js', ['--now', NOW, '--size', '820x900']),
   ('speed with a long history', 'speed.js', ['--now', NOW]),
   ('3D memory stays level', 'gpu.js', ['--now', '2026-11-29T12:00:00-05:00', '--size', '820x900']),
   ('rooms, drawer, surfaces, Christmas and presents', 'rooms.js', ['--now', '2026-12-03T20:00:00-05:00']),
@@ -75,7 +76,7 @@ runs = [
   ('no sideways scrolling, 820 px iPad', 'overflow.js', ['--now', NOW, '--size', '900x1000', '--frame', '820x1000']),
 ]
 for name, f, args in runs:
-    p = subprocess.run([sys.executable, H, os.path.join(B, f)] + args, capture_output=True, text=True, encoding='utf-8', errors='replace', env=dict(os.environ, BUDGET={'drag_3d.js': '20000', 'gpu.js': '30000', 'sync_upload.js': '60000', 'history.js': '60000', 'signin.js': '30000', 'two_devices.js': '30000', 'speed.js': '30000'}.get(f, '6000')))
+    p = subprocess.run([sys.executable, H, os.path.join(B, f)] + args, capture_output=True, text=True, encoding='utf-8', errors='replace', env=dict(os.environ, BUDGET={'drag_3d.js': '20000', 'gpu.js': '30000', 'sync_upload.js': '60000', 'history.js': '60000', 'signin.js': '30000', 'portrait.js': '30000', 'two_devices.js': '30000', 'speed.js': '30000'}.get(f, '6000')))
     say(p.returncode == 0, name, '' if p.returncode == 0 else (p.stdout[-600:] + p.stderr[-200:]).replace('\n', ' '))
 
 print('\n%d failed' % len(fails) if fails else '\nall checks passed')

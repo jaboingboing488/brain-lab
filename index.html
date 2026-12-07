@@ -724,6 +724,7 @@ const S={
   sync:'local'
 };
 let run=null,sp=null,db=null;
+function plur(n,word){return Number(n)===1?word:word+'s'}/* 1 star, 2 stars */
 delete S.settings.pin;/* the parent PIN was replaced by the family sign-in */
 const pending=new Set(store.get('bl.pending',[]));
 S.sessions=store.get('bl.sessions',[]);
@@ -900,7 +901,7 @@ function season(now){
   }else if(t<S.sbw){
     r.idx=2;r.stage='Playoffs';
     const d=day.getDate();
-    r.line=d<=18?'It is the Wild Card round.':d<=22?'The Divisional round is next, Jan 23-24.':d<=24?'It is the Divisional round.':d<=30?'The Conference Championships are Jan 31.':'It is Conference Championship day.';
+    r.line=d<=18?'It is the Wild Card round.':d<=22?'The Divisional round is next, Jan. 23–24.':d<=24?'It is the Divisional round.':d<=30?'The Conference Championships are Jan. 31.':'It is Conference Championship day.';
   }else if(t<S.end){
     r.idx=3;r.stage='Super Bowl';
     r.line=n>0?`Super Bowl LXI is in ${n} day${n===1?'':'s'}: ${md(S.sb)} at SoFi Stadium.`:'Super Bowl LXI is today!';
@@ -1233,7 +1234,7 @@ const LESSONS=[
    words:['babies','studies','stories','cries','flies','tried','carried','worried','copied','families']},
   {id:'tion',name:'-tion and -sion',note:'the “shun” endings',pat:'tion|sion',
    rule:['Lots of words end with the sound “shun.” Most of them are spelled -tion: action, nation, station.','A smaller group uses -sion: decision, television, conclusion. These are worth learning one by one.'],
-   tip:'If you hear “zhun” in the middle (de-ci-zhun, tele-vi-zhun), it is probably -sion.',
+   tip:'If you hear “zhun” at the end (de-ci-zhun, tele-vi-zhun), it is probably -sion.',
    words:['action','nation','station','vacation','question','collection','direction','education','decision','television']},
   {id:'able',name:'-able and -ible',note:'comfortable, possible',pat:'able|ible',
    rule:['-able is more common. Use it when the first part is a real word on its own: enjoy → enjoyable, break → breakable.','-ible is used when the first part is not a whole word: poss-ible, vis-ible, terr-ible.'],
@@ -1249,7 +1250,7 @@ const LESSONS=[
    words:['unhappy','unfair','unlock','rewrite','replay','disagree','dislike','disappear','misspell','preview']},
   {id:'suffix',name:'Endings that add meaning',note:'-ful, -less, -ment, -ness',pat:'ful|less|ment|ness',
    rule:['-ful means full of (careful). It has only ONE l, even though “full” has two.','-less means without (hopeless). -ment makes a noun (movement). -ness means the state of being (kindness).','If the word ends in y, change the y to i first: happy → happiness, beauty → beautiful.'],
-   tip:'Full of care? Care-ful, with one l. Without hope? Hope-less, with two s.',
+   tip:'Full of care? Care-ful, with one l. Without hope? Hope-less, with a double s.',
    words:['careful','helpful','wonderful','beautiful','painful','useless','endless','movement','agreement','happiness']},
   {id:'ough',name:'The ough words',note:'ough makes many sounds',pat:'ough',
    rule:['The letters ough can say different things: “oh” (though), “oo” (through), “uff” (enough, rough), “aw” (thought, bought), “ow” (drought).','Because the sound changes, you have to learn each word by sight. Write the ough chunk as one piece.'],
@@ -1264,7 +1265,7 @@ const LESSONS=[
    tip:'Write the tricky part in a different color, or say the word the silly way on purpose (govern-ment, sep-a-rate) and then write it.',
    words:['because','different','favorite','separate','government','restaurant','library','necessary','interesting','answer']},
   {id:'class',name:'Words from class',note:'argument writing and ancient history',pat:null,
-   rule:['These words come from writing and history class: arguments, claims and evidence, plus words about ancient civilizations.','argument: drop the e from argue, then add -ment. civilization: civil + ize + ation. pharaoh has the surprising “ar” spelling in the middle: ph-a-r-a-o-h.'],
+   rule:['These words come from writing and history class: arguments, claims and evidence, plus words about ancient civilizations.','argument: drop the e from argue, then add -ment. civilization: civil + ize, then drop the e and add -ation. pharaoh has the surprising “ar” spelling in the middle: ph-a-r-a-o-h.'],
    tip:'Break long words into chunks: civ-i-li-za-tion, per-suade, con-clu-sion, hi-ero-gly-phics.',
    words:['argument','claim','evidence','opinion','persuade','conclusion','civilization','ancient','pharaoh','pyramid']}
 ];
@@ -1299,7 +1300,7 @@ const SENT={
   conclusion:'Write a strong conclusion at the end.',civilization:'The ancient civilization built tall pyramids.',ancient:'We learned about ancient Egypt in history.',pharaoh:'The pharaoh was the ruler of ancient Egypt.',pyramid:'A pyramid has triangle sides that meet at a point.'
 };
 const SP_GAMES={
-  cards:{name:'Look, Cover, Write',d:'Study a word, cover it, then write it from memory. The best way to learn a word.',ic:'cards',lead:1},
+  cards:{name:'Look, Cover, Write',d:'Study a word, cover it, then write it from memory. It is the best way to learn a word.',ic:'cards',lead:1},
   test:{name:'Spelling Practice Exam',d:'Hear each word and a sentence, then type it. No hints, like the real test.',ic:'trophy'},
   sent:{name:'Fill the Sentence',d:'Hear a sentence and type the missing word.',ic:'quote'},
   write:{name:'Write a Sentence',d:'Use the word in a sentence of your own.',ic:'pencil'},
@@ -1927,7 +1928,7 @@ function homeView(){
   if(!S.home||S.view==='pickhome')return home+homePicker()+tabbar('home');
   const st=stats(),av=getAv(),last=S.sessions[0];
   const dr=drive(st.stars);
-  const nextTxt=`${dr.td?`Touchdowns: ${dr.td}. `:''}Only ${dr.toTd} more stars to reach the end zone!`;
+  const nextTxt=`${dr.td?`Touchdowns: ${dr.td}. `:''}Only ${dr.toTd} more ${plur(dr.toTd,'star')} to reach the end zone!`;
   const m=(k,ic,t,d,lead)=>`<button class="mode ${lead?'lead':''}" data-act="nav" data-v="${k}"><span class="ic">${ICON[ic]}</span><span><h3>${t}</h3><span class="d">${d}</span></span>${ICON.next}</button>`;
   const fact=factOfDay();
   const lastMath=mathSess()[0];
@@ -2579,7 +2580,7 @@ function geoProgress(){
   const byGame=Object.keys(GEO_GAMES).map(k=>{const a=items.filter(i=>i.g===k);return{k,n:a.length,c:a.filter(i=>i.ok&&!i.h).length}}).filter(x=>x.n);
   const bar=(label,p,right,low)=>`<div class="bar"><span>${label}</span><span class="track2"><span class="fill ${low?'low':''}" style="width:${p}%"></span></span><span class="num">${right}</span></div>`;
   return`<section class="card"><div class="row between"><h3>Geography</h3><span class="pill">${m.length} of 50 mastered</span></div>
-    <p class="mute">${ss.length} sessions. Mastered means right on a Capitals Test.</p>${tileMap()}</section>
+    <p class="mute">${ss.length} ${plur(ss.length,'session')}. Mastered means right on a Capitals Test.</p>${tileMap()}</section>
   <section class="card"><h3>Right with no hint, by game</h3>${byGame.map(x=>{const p=Math.round(100*x.c/x.n);return bar(esc(GEO_GAMES[x.k].name),p,p+'%',p<70)}).join('')}</section>
   <section class="card"><h3>Mistake patterns</h3>${rows.length?rows.map(([k,n])=>bar(esc(k),Math.round(100*n/mx),n,true)).join(''):'<p class="mute">No mistakes recorded yet.</p>'}</section>
   <section class="card"><h3>Still learning</h3>${need.length?`<p>${need.map(s=>`${esc(s.name)} (${esc(s.cap)})`).join(', ')}</p>`:'<p class="mute">Nothing yet.</p>'}</section>`;
@@ -2786,7 +2787,7 @@ function closetView(){
     return`<button class="item ${on?'on':''} ${un?'':'lock'}" ${un?'':'disabled'} data-act="av" data-k="item" data-v="${x.id}"><b>${x.name}</b><small>${un?(on?'Wearing it':'Tap to wear'):x.nfl?`Football Club prize: ${x.nfl}`:x.xmas?needText(x):x.need?needText(x):`Unlocks at ${x.at} stars`}</small></button>`};
   const sec=(title,slot,clear)=>`<div class="sect">${title}</div><section class="items">${clear||''}${ITEMS.filter(x=>x.slot===slot&&(!x.season||halloween())&&(!x.bday||bdayUnlocked())&&(!x.xmas||xmasWin()||xmasHas(x.xmas))&&(!x.gift||giftOwned(x.gift))).sort((p,q)=>ckey(p)-ckey(q)).map(it).join('')}</section>`;
   return`<div class="navbar"><button class="back" data-act="nav" data-v="room">${ICON.chev}Room</button><span class="mid">Closet</span><span style="min-width:64px"></span></div>
-  <div class="largehead"><h1>Closet</h1><p class="mute">You have <b class="num">${st.stars}</b> stars, and <b class="num">${schoolStars()}</b> of them are school stars from math, spelling, Spanish and geography. The newest prizes need school stars, so football stars do not count for them.</p>${prizeBar()}</div>
+  <div class="largehead"><h1>Closet</h1><p class="mute">You have <b class="num">${st.stars}</b> ${plur(st.stars,'star')}, and <b class="num">${schoolStars()}</b> of them ${schoolStars()===1?'is a school star':'are school stars'} from math, spelling, Spanish and geography. The newest prizes need school stars, so football stars do not count for them.</p>${prizeBar()}</div>
   <div class="avbig"><div style="width:190px;height:206px">${avatarSvg(av)}</div></div>
   <section class="card">${swc('skin',SKIN,'Skin',['Lightest','Light','Medium','Tan','Brown','Deep'])}${swc('hair',HAIR,'Hair color',['Black','Dark brown','Brown','Light brown','Blond','Blue'])}
     <div class="sect" style="padding-inline:0">Hair style</div><div class="seg wrap">${[['waves','Short waves'],['curly','Curly'],['fade','Fade'],['twists','Twists'],['buzz','Buzz'],['afro','Afro']].map(([k,l])=>`<button class="${av.style===k?'on':''}" data-act="av" data-k="style" data-v="${k}">${l}</button>`).join('')}</div>
@@ -3075,6 +3076,7 @@ function arcadeArt(id){
 /* parent area */
 function parentView(){
   const head=nav('Parent area')+`<div class="largehead"><h1>Parent area</h1></div>`;
+  if(!S.unlocked&&parentRemembered())S.unlocked=true;
   if(!S.unlocked)return head+parentGate()+tabbar('parent');
   const seg=`<div class="seg">${[['progress','Progress'],['log','Practice log'],['settings','Settings']].map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('')}</div>`;
   const sub=S.tab==='progress'?`<div class="seg wrap">${[['math','Math'],['spell','Spelling'],['es','Spanish'],['geo','Geography'],['fb','Football']].map(([k,l])=>`<button class="${S.psub===k?'on':''}" data-act="psub" data-v="${k}">${l}</button>`).join('')}</div>`:'';
@@ -3137,13 +3139,13 @@ function spellProgress(){
 }
 function fbProgress(){
   const ss=nflSess();
-  if(!ss.length)return`<section class="card"><h3>No Football Club games yet</h3><p class="mute">This section is extra and separate from schoolwork. Her team and rules progress shows up here once she plays.</p></section>`;
+  if(!ss.length)return`<section class="card"><h3>No Football Club games yet</h3><p class="mute">This section is extra and separate from schoolwork. Emmett's team and rules progress shows up here once he plays.</p></section>`;
   const inf=nflInfo(ss),items=ss.flatMap(s=>s.items||[]);
   const bar=(label,p,right,low)=>`<div class="bar"><span>${label}</span><span class="track2"><span class="fill ${low?'low':''}" style="width:${p}%"></span></span><span class="num">${right}</span></div>`;
   const byGame=Object.keys(FB_GAMES).map(k=>{const a=items.filter(i=>i.g===k);return{k,n:a.length,c:a.filter(i=>i.ok&&!i.h).length}}).filter(x=>x.n);
   const byCat=[['conf','Conference'],['div','Division'],['loc','State'],['who','Which team plays in a city'],['mates','Which team is in a division'],['draft','Division Draft'],['rules','Rules']].map(([k,l])=>{const a=items.filter(i=>i.c===k);return{l,n:a.length,c:a.filter(i=>i.ok&&!i.h).length}}).filter(x=>x.n);
   const weak=TEAMS.filter(t=>inf.level[t.id]==='t');
-  return`<section class="card"><h3>Football Club (extra)</h3><p class="mute">${ss.length} games played. ${inf.teamsM.length} of 32 teams mastered, ${inf.rulesM.length} of ${RULES.length} rules mastered, ${inf.divsDone.length} of 8 divisions complete.</p>
+  return`<section class="card"><h3>Football Club (extra)</h3><p class="mute">${ss.length} ${plur(ss.length,'game')} played. ${inf.teamsM.length} of 32 teams mastered, ${inf.rulesM.length} of ${RULES.length} rules mastered, ${inf.divsDone.length} of 8 divisions complete.</p>
   ${DIVS.map(d=>bar(d,Math.round(25*teamsIn(d).filter(t=>inf.mastered.has(t.id)).length),teamsIn(d).filter(t=>inf.mastered.has(t.id)).length+'/4')).join('')}</section>
   <section class="card"><h3>Teams that need work</h3>${weak.length?`<div class="wchips">${weak.map(t=>`<span class="wchip"><i class="t"></i>${esc(t.nick)}</span>`).join('')}</div>`:'<p class="mute">No tricky teams right now.</p>'}</section>
   <section class="card"><h3>Clean answers by activity</h3>${byGame.map(x=>bar(esc(FB_GAMES[x.k].name),Math.round(100*x.c/x.n),Math.round(100*x.c/x.n)+'%',x.c/x.n<.7)).join('')}
@@ -3297,7 +3299,6 @@ document.addEventListener('click',e=>{
 function act(a,v,d){
   const r=run;
   switch(a){
-    case'room3d':store.set('bl.room3d',!store.get('bl.room3d',true));R3.fail=false;render();break;
     case'sethome':S.home=v;store.set('bl.home',v);S.view='home';render();break;
     case'gstart':geoStart(v);break;
     case'gregion':S.geoRegion=v;render();break;
@@ -3632,7 +3633,7 @@ function esProgress(){
   const rows=Object.entries(errs).sort((a,b)=>b[1]-a[1]),mx=rows.length?rows[0][1]:1;
   const byGame=Object.keys(ES_GAMES).map(k=>{const a=items.filter(i=>i.g===k);return{k,n:a.length,c:a.filter(i=>i.ok&&!i.h).length}}).filter(x=>x.n);
   const tricky=ES_ALL.filter(w=>esLevel(st[w.id])==='l');
-  return`<section class="card"><div class="row between"><h3>Spanish</h3><span class="pill">${esMastered().length} of ${ES_ALL.length} words mastered</span></div><p class="mute">${ss.length} sessions. Mastered means right on a Spanish Test.</p>
+  return`<section class="card"><div class="row between"><h3>Spanish</h3><span class="pill">${esMastered().length} of ${ES_ALL.length} words mastered</span></div><p class="mute">${ss.length} ${plur(ss.length,'session')}. Mastered means right on a Spanish Test.</p>
     ${ES_LESSONS.map(l=>{const m=l.words.filter(w=>esLevel(st[w.id])==='m').length;return bar(esc(l.name),Math.round(100*m/l.words.length),m+'/'+l.words.length)}).join('')}</section>
   <section class="card"><h3>Score history</h3>${chart(ss)}</section>
   <section class="card"><h3>Words that need work</h3>${tricky.length?`<div class="wchips">${tricky.map(w=>`<span class="wchip"><i class="t"></i>${esc(w.es)}</span>`).join('')}</div>`:'<p class="mute">None right now.</p>'}</section>
@@ -4506,7 +4507,7 @@ function calendarHtml(){
   const lines=[];
   if(sh)lines.push(`<li><b>${sh.em} ${esc(sh.n)}</b></li>`);
   if(sday.getDay()===4)lines.push('<li>Spanish class day</li>');
-  if(sp_)lines.push(`<li>Practiced ${shown.filter(([k])=>sp_.subs.has(k)).map(x=>x[1]).join(', ')}: ${sp_.n} session${sp_.n>1?'s':''} and ${sp_.stars} stars</li>`);
+  if(sp_)lines.push(`<li>Practiced ${shown.filter(([k])=>sp_.subs.has(k)).map(x=>x[1]).join(', ')}: ${sp_.n} session${sp_.n>1?'s':''} and ${sp_.stars} ${plur(sp_.stars,'star')}</li>`);
   else if(past)lines.push('<li class="mute">No practice this day.</li>');
   else if(!lines.length)lines.push('<li class="mute">Nothing planned.</li>');
   const evs=[...hol.entries()].sort((a,b)=>a[0]-b[0]).map(([d,h])=>`<div><b>${MONTHS[m].slice(0,3)} ${d}</b><span>${h.em} ${esc(h.n)}</span></div>`).join('');
@@ -4687,16 +4688,46 @@ function avatar3d(av,head,shirt){
 }
 function mountRoom3d(){
   const card=document.querySelector('.roomcard');
-  if(!card||!store.get('bl.room3d',true)||R3.fail){if(R3.inst){R3.inst.stop();if(R3.inst.canvas.parentNode)R3.inst.canvas.remove()}if(card)card.classList.remove('is3d');return}
+  if(!card||R3.fail){if(R3.inst){R3.inst.stop();if(R3.inst.canvas.parentNode)R3.inst.canvas.remove()}if(card)card.classList.remove('is3d');return}
   if(!R3.inst){
     if(R3.loading)return;R3.loading=true;
-    import('./room3d.js?v=r7-6').then(m=>{R3.inst=m.createRoom3D(card,{drag:drag3d});if(!R3.inst)R3.fail=true;R3.loading=false;render()}).catch(e=>{R3.fail=true;R3.loading=false;render()});
+    load3d().then(m=>{R3.inst=m.createRoom3D(card,{drag:drag3d});if(!R3.inst)R3.fail=true;R3.loading=false;render()}).catch(e=>{R3.fail=true;R3.loading=false;render()});
     return;
   }
   R3.inst.setHost(card);card.classList.add('is3d');card.appendChild(R3.inst.canvas);
   try{R3.inst.arrange(!!S.arrange);R3.inst.update(room3dData());R3.inst.select(S.arrange?S.sel||null:null);R3.inst.resize();R3.inst.start()}catch(e){R3.fail=true;R3.err=String(e&&e.stack||e);card.classList.remove('is3d');R3.inst.stop()}
 }
 DECOR.push(mountRoom3d);
+let load3dOnce=null;
+function load3d(){return load3dOnce||(load3dOnce=import('./room3d.js?v=r7-7'))}
+
+/* ----- the 3D portrait on the home card and in the closet; the flat drawing stays if the browser cannot do 3D ----- */
+const PORT={cache:new Map(),fail:false};
+function portraitLook(home){
+  const av=getAv();return home&&isBday()&&!av.head?Object.assign({},av,{head:'bdayhat'}):av;
+}
+function showPortrait(svg,pic){
+  if(!svg.isConnected||svg.dataset.port)return;
+  const c=document.createElement('canvas');c.width=pic.width;c.height=pic.height;c.getContext('2d').drawImage(pic,0,0);
+  c.className='portrait';c.setAttribute('role','img');c.setAttribute('aria-label',"Emmett's avatar");c.style.cssText='width:100%;height:100%;display:block';
+  svg.dataset.port='1';svg.style.display='none';svg.after(c);
+}
+function mountPortraits(){
+  if(PORT.fail)return;
+  document.querySelectorAll('.hero .av>svg,.avbig>div>svg').forEach(svg=>{
+    const box=svg.parentElement,dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(box.clientWidth*dpr),h=Math.round(box.clientHeight*dpr);
+    if(w<8||h<8)return;
+    const av=portraitLook(!!box.closest('.hero')),key=JSON.stringify([av,w,h]);
+    if(PORT.cache.has(key)){showPortrait(svg,PORT.cache.get(key));return}
+    const shades=av.head==='shades',look=shades?Object.assign({},av,{head:'',extra:[...av.extra,'shades']}):av;
+    const shirt=av.top==='gi'?'#F4F7FA':WGEN[av.top]&&WGEN[av.top].slot==='top'?WGEN[av.top].c1:OUTFIT[av.outfit]||OUTFIT[0];
+    load3d().then(m=>m.avatarPortrait({avatar:avatar3d(look,look.head,shirt),pal:{SKIN,HAIR,OUTFIT}},w,h)).then(pic=>{
+      if(PORT.cache.size>20)PORT.cache.delete(PORT.cache.keys().next().value);
+      PORT.cache.set(key,pic);showPortrait(svg,pic);
+    }).catch(e=>{PORT.fail=true;PORT.err=String(e&&e.stack||e)});
+  });
+}
+DECOR.push(mountPortraits);
 
 /* ----- Today's Mission ----- */
 function missionHtml(){
@@ -4816,7 +4847,7 @@ async function initDb(){
   if(!FAM){
     S.sync='unlinked';render();
     try{SIGNER=await loadSignIn()}catch(e){SIGNER=null}
-    S.signReady=true;if(S.view==='parent')render();
+    S.signReady=true;noteSignIn();if(S.view==='parent')render();
     return;
   }
   let cached=[];try{cached=(await Promise.race([IDB.all(),new Promise(r=>setTimeout(()=>r([]),2500))]))||[]}catch(e){}
@@ -4827,6 +4858,7 @@ async function initDb(){
   try{db=await loadFirestore()}catch(e){db=null}
   S.signReady=true;
   if(!db){S.sync='local';render();return}
+  noteSignIn();
   if(S.view==='parent')render();
   try{
     initProfileSync();
@@ -4993,10 +5025,18 @@ function signForm(){
 }
 const signNote=()=>S.signMsg?`<p class="mute" role="status">${esc(S.signMsg)}</p>`:'';
 const signNeeded=()=>S.sync==='signin'?'<div class="fb try">This device has to sign in before it can sync. Practice is still saved here and will be sent after you sign in.</div>':'';
+/* sign in once: the device remembers it until Sign out, and also opens the Parent area with no connection */
+const rememberParent=on=>store.set('bl.parentIn',!!on);
+const parentRemembered=()=>S.sync!=='signin'&&store.get('bl.parentIn',false)===true;
+/* once sign-in has loaded, it says whether this device is really still signed in */
+function noteSignIn(){
+  const a=signer();if(!a||!a.canSignIn)return;
+  rememberParent(a.user());if(!a.user())S.unlocked=false;
+}
 /* what stands in front of the Parent area */
 function parentGate(){
   return`<section class="card" id="signcard"><h3>Parent sign-in</h3>
-  <p class="mute">Sign in with your family email and password to open the Parent area.${FAM?'':' The first sign-in also connects this device to Emmett’s practice.'}</p>
+  <p class="mute">Sign in once with your family email and password. This device then opens the Parent area without asking until you sign out.${FAM?'':' The first sign-in also connects it to Emmett’s practice.'}</p>
   ${signNeeded()}${signForm()}${signNote()}</section>`;
 }
 /* inside Settings: who is signed in, and whether this account can connect a new device */
@@ -5006,7 +5046,7 @@ function signCard(){
   if(!who)return`<section class="card" id="signcard"><h3>Family sign-in</h3>${signNeeded()}${signForm()}${signNote()}</section>`;
   const ready=a.familyKey&&a.familyKey()===FAM;
   return`<section class="card" id="signcard"><h3>Family sign-in</h3>${signNeeded()}
-  <p class="mute">Signed in as <b>${esc(who)}</b>. This device stays signed in.</p>
+  <p class="mute">Signed in as <b>${esc(who)}</b>. This device stays signed in, and the Parent area opens without a password until you sign out.</p>
   <p class="mute" id="signshare">${ready?'<b>This account can now connect a new phone or computer.</b> There, tap Parent and sign in with this email and password.':S.shareErr?'This account could not be set up to connect new devices ('+esc(S.shareErr)+'). Reload this page to try again.':'Setting this account up to connect new devices…'}</p>
   <div class="row"><button class="btn quiet" data-act="famout">Sign out</button></div>${signNote()}</section>`;
 }
@@ -5036,9 +5076,9 @@ async function signIn(){
       S.signMsg='The email and password are right, but this account is not connected to the family yet. On the computer that already syncs, open the Parent area and sign in with this same account. Then try again here.';
       render();return;
     }
-    store.set('bl.fam',k);reopenParent();return;
+    store.set('bl.fam',k);rememberParent(true);reopenParent();return;
   }
-  S.signMsg='';S.unlocked=true;S.tab='settings';
+  S.signMsg='';S.unlocked=true;S.tab='settings';rememberParent(true);
   if(S.sync==='signin'){reopenParent();return}
   render();shareFamily();
 }
@@ -5068,7 +5108,7 @@ DECOR.push(function(){
 `;document.head.appendChild(s)})();
 
 const RESULT_VIEWS=['results','spresults','gres','esres'];
-const LEARN_TITLE={math:'What you learned in math',spell:'What you learned in spelling',es:'Lo que aprendiste in Spanish',geo:'What you learned in geography'};
+const LEARN_TITLE={math:'What you learned in math',spell:'What you learned in spelling',es:'What you learned in Spanish',geo:'What you learned in geography'};
 function learnBase(sub,sess,rep){return{sub,title:LEARN_TITLE[sub],correct:sess.correct,total:sess.total,stars:sess.stars,repeat:!!rep,nailed:[],again:[]}}
 function learnMath(r,items,sess,rep){
   const L=learnBase('math',sess,rep),by={};
@@ -5113,7 +5153,7 @@ function learnedView(){
   ${nailed}
   ${L.again.length?`<h3>Let's lock these in</h3>${again}`:`<div class="fb good">No misses and no hints. Perfect!</div>`}
   ${next}
-  <p class="mute">${dr.toTd} more stars to your next touchdown.</p>
+  <p class="mute">${dr.toTd} more ${plur(dr.toTd,'star')} to your next touchdown.</p>
   <div class="row"><button class="btn" data-act="learncont">Continue</button></div></section>`;
 }
 
@@ -5203,7 +5243,7 @@ ICON.more='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentCo
 function moreView(){
   const m=(k,ic,ti,d)=>`<button class="mode" data-act="nav" data-v="${k}"><span class="ic">${ICON[ic]}</span><span><h3>${ti}</h3><span class="d">${d}</span></span>${ICON.next}</button>`;
   return nav('More')+`<div class="largehead"><h1>More</h1></div>
-  <section class="modes">${fbOn()?m('fb','football','Football Club',`${nflInfo(nflSess()).teamsM.length} of 32 team cards won. Just for fun, with bonus prizes.`):''}${m('parent','parent','Parent area','Progress, practice log, settings and the family link. Needs the family email and password.')}</section>`+tabbar('more');
+  <section class="modes">${fbOn()?m('fb','football','Football Club',`${nflInfo(nflSess()).teamsM.length} of 32 team cards won. Just for fun, with bonus prizes.`):''}${m('parent','parent','Parent area','Progress, practice log, settings and the family link. Sign in once with the family email.')}</section>`+tabbar('more');
 }
 
 function r6act(a,v,d){
@@ -5221,7 +5261,7 @@ function r6act(a,v,d){
       if(k){store.set('bl.fam',k[1]);if(b)store.set('bl.birth',Number(b[1]));location.reload()}else{S.famMsg='That does not look like the family link. Paste the whole link.';render()}return true}
     case'famshow':S.famShow=!S.famShow;render();return true;
     case'famsign':signIn();return true;
-    case'famout':if(db&&db.signOut)db.signOut().then(()=>location.reload()).catch(()=>{});return true;
+    case'famout':if(db&&db.signOut)db.signOut().then(()=>{rememberParent(false);S.unlocked=false;reloadPage()}).catch(()=>{});return true;
     case'famcopy':try{navigator.clipboard.writeText(famUrl()).then(()=>{S.famMsg='Copied.';render()}).catch(()=>{S.famShow=true;S.famMsg='Copy it from here.';render()})}catch(e){S.famShow=true;render()}return true;
     case'csv':download(v==='sessions'?'brain-lab-sessions.csv':'brain-lab-answers.csv',v==='sessions'?csvSessions():csvItems());return true;
     case'setbirth':{const y=(document.getElementById('birthY')||{value:''}).value.trim();if(/^(19|20)\d{2}$/.test(y)){store.set('bl.birth',Number(y));touchProfile();S.famMsg='Saved.'}else S.famMsg='Enter a 4-digit year.';render();return true}
@@ -5234,9 +5274,9 @@ function r6act(a,v,d){
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 </script>
-<script src="catalog.js?v=r7-6"></script>
-<script src="usmap.js?v=r7-6"></script>
-<script src="world.js?v=r7-6"></script>
+<script src="catalog.js?v=r7-7"></script>
+<script src="usmap.js?v=r7-7"></script>
+<script src="world.js?v=r7-7"></script>
 <script>
 if(typeof worldPointers!=='function'||typeof CAT==='undefined'||typeof usMap!=='function'){
   document.getElementById('app').innerHTML='<section class="card" style="margin:24px"><h2>One more step</h2><p>Part of the lab did not load. Connect to the internet, then reload this page. Your practice is saved.</p></section>';

@@ -36,8 +36,7 @@ box().dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));awa
 need(calls.length===2&&calls[1][0]==='second@example.com','Enter signs in');
 need(document.getElementById('app').textContent.includes('(auth/app-not-authorized)'),'an unknown problem shows its code');
 need(!Object.keys(localStorage).some(k=>String(localStorage.getItem(k)).includes('typed-secret')),'the password is never stored');
-who='second@example.com';render();need(!!box()&&mail().value==='second@example.com','a signed-in device still asks before opening the Parent area');
-S.unlocked=true;S.tab='settings';render();need(!box()&&document.getElementById('app').textContent.includes('Signed in as'),'once signed in the form is replaced');
+who='second@example.com';noteSignIn();S.tab='settings';S.unlocked=false;S.sync='live';render();need(!box()&&document.getElementById('app').textContent.includes('Signed in as'),'once signed in the form is replaced');
 /* without sign-in available, nothing about syncing changes */
 db={canSignIn:false,user:()=>''};S.sync='live';
 S.view='parent';S.unlocked=false;render();need(!document.getElementById('signEmail'),'no form when sign-in is unavailable');
@@ -52,7 +51,7 @@ need(S.unlocked&&!!document.getElementById('examLen'),'the right password opens 
 need(saved.join()===key&&reloads===0,'the account is given the family key once: '+saved.length);
 need(document.getElementById('signshare').textContent.includes('can now connect'),'Settings says new devices can sign in');
 shareFamily();await wait(50);need(saved.length===1,'it is not written again');
-act('nav','home');act('nav','parent');need(!S.unlocked&&!!box()&&box().value==='','leaving the Parent area shuts it');
+act('nav','home');act('nav','parent');need(S.unlocked&&!box(),'a signed-in device opens the Parent area without a password');
 need(!Object.keys(localStorage).some(k=>String(localStorage.getItem(k)).includes('right-secret')),'a right password is never stored either');
 /* nothing is written to the account until the database has accepted this device's key */
 tag='';saved.length=0;S.sync='local';shareFamily();await wait(50);need(!saved.length,'no key is saved without a working sync');
@@ -60,5 +59,15 @@ tag='';saved.length=0;S.sync='local';shareFamily();await wait(50);need(!saved.le
 S.sync='signin';S.view='parent';S.unlocked=false;render();type();await wait(150);
 need(reloads===1&&sessionStorage.getItem('bl.openParent')==='1','after a locked sync it reloads into the Parent area');
 sessionStorage.removeItem('bl.openParent');
+/* it still opens with no connection */
+rememberParent(true);db=null;SIGNER=null;S.sync='local';act('nav','home');act('nav','parent');need(S.unlocked&&!box(),'a signed-in device opens it offline too');
+/* Sign out shuts it */
+who='family@example.com';db=account();S.sync='live';act('famout');await wait(80);act('nav','home');act('nav','parent');
+need(who===''&&!S.unlocked&&!!box(),'after Sign out it asks again');
+/* if the sign-in service says this device is signed out, the memory is dropped */
+rememberParent(true);S.unlocked=true;noteSignIn();need(!parentRemembered()&&!S.unlocked,'a signed-out device is not remembered');
+/* a database that refuses this device asks for sign-in even when remembered */
+rememberParent(true);S.sync='signin';act('nav','home');act('nav','parent');need(!S.unlocked&&!!box(),'a refused device asks again');
+rememberParent(false);S.sync='live';
 /* a signed-out device with no family link: the form is there, and the account brings the key */
 need(famFrom(famTag(key))===key&&famFrom('https://example.com/photo.png')===''&&famFrom(null)==='','the key is read only from the family tag');

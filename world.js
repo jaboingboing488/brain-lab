@@ -507,7 +507,7 @@ function treePanel(){
     ${ready.length?`<div class="row"><button class="btn giftbtn" data-act="openone" data-v="${ready.map(b=>b.day).sort()[0]}">Open a present</button><button class="btn tint" data-act="openall">Open them all</button></div>`:''}
     ${(S.reveal||[]).length?`<div class="items">${S.reveal.map(k=>`<div class="item on"><span class="th">${CAT[k]?thumb(k):avatarSvg(Object.assign({},getAv(),{top:'jagjersey',head:'',extra:[]}))}</span><b>${esc(CAT[k]?CAT[k].name:'Custom Jaguars jersey')}</b><small>${CAT[k]?'Now in your drawer':'Now in your closet'}</small></div>`).join('')}</div>`:''}</section>`;
   const xs=xmasBest();
-  const prizes=`<section class="card"><h3>Christmas prizes</h3><p class="mute">Won with school stars earned ${xmasWin()?'until Christmas Eve':'during the holiday season'}. You have <b class="num">${xmasStars(y)}</b> holiday stars. Anything you miss comes back next December.</p>
+  const prizes=`<section class="card"><h3>Christmas prizes</h3><p class="mute">Won with school stars earned ${xmasWin()?'until Christmas Eve':'during the holiday season'}. You have <b class="num">${xmasStars(y)}</b> holiday ${plur(xmasStars(y),'star')}. Anything you miss comes back next December.</p>
     <div class="items">${XMAS_PRIZES.map(([type,id,n])=>{const got=xs>=n,name=type==='room'?CAT[id].name:type==='closet'?WGEN[id].name:optOf(...id.split(':')).name;
       return`<div class="item ${got?'on':'lock'}"><b>${esc(name)}</b><small>${got?(type==='room'?'In your drawer':type==='closet'?'In your closet':'In Colors'):n+' holiday stars'}</small></div>`}).join('')}</div></section>`;
   return tree+pres+(xmasWin()||xs?prizes:'');
@@ -515,9 +515,9 @@ function treePanel(){
 function prizePanel(){
   const n=worldStars(),next=nextRoom();
   const rows=ROOMS.filter(r=>ROOM_PRIZES[r.id]&&roomOpen(r)).map(r=>{const l=ROOM_PRIZES[r.id],won=l.filter((id,i)=>n>=prizeAt(r,i)).length,i=l.findIndex((id,i)=>n<prizeAt(r,i));
-    return`<section class="card"><div class="row between"><h3>${r.name} prizes</h3><span class="pill">${won} of ${l.length}</span></div><div class="pbar"><i style="width:${Math.round(100*won/l.length)}%"></i></div>${i>=0?`<p class="mute">Next: <b>${esc(CAT[l[i]].name)}</b> in <b class="num">${prizeAt(r,i)-n}</b> stars.</p>`:'<p class="mute">Everything for this room is yours!</p>'}</section>`}).join('');
-  const nx=next?`<section class="card"><h3>The next room</h3><p>${next.jan?'A surprise room opens on <b>January 1</b>, no matter how many stars you have.':`A new room opens in <b class="num">${Math.max(0,roomAt(next)-n)}</b> stars.`}</p></section>`:'';
-  const g=goldWon(),gold=!next||g?`<section class="card"><h3>Golden prizes</h3><p class="mute">${g} won. The next golden prize comes at <b class="num">${goldAt(g+1)}</b> stars.</p></section>`:'';
+    return`<section class="card"><div class="row between"><h3>${r.name} prizes</h3><span class="pill">${won} of ${l.length}</span></div><div class="pbar"><i style="width:${Math.round(100*won/l.length)}%"></i></div>${i>=0?`<p class="mute">Next: <b>${esc(CAT[l[i]].name)}</b> in <b class="num">${prizeAt(r,i)-n}</b> ${plur(prizeAt(r,i)-n,'star')}.</p>`:'<p class="mute">Everything for this room is yours!</p>'}</section>`}).join('');
+  const nx=next?`<section class="card"><h3>The next room</h3><p>${next.jan?'A surprise room opens on <b>January 1</b>, no matter how many stars you have.':`A new room opens in <b class="num">${Math.max(0,roomAt(next)-n)}</b> ${plur(Math.max(0,roomAt(next)-n),'star')}.`}</p></section>`:'';
+  const g=goldWon(),gold=!next||g?`<section class="card"><h3>Golden prizes</h3><p class="mute">${g} won. The next golden prize comes at <b class="num">${goldAt(g+1)}</b> ${plur(goldAt(g+1),'star')}.</p></section>`:'';
   const pc=prizeCount();
   return nx+rows+gold+`<section class="card"><h3>The prize book</h3><p class="mute">${pc.have} of ${pc.total} classic prizes won. Locked ones show what they need under Colors and in the closet.</p></section>`;
 }
@@ -533,10 +533,10 @@ function roomView(){
   let tab=S.rtab||'drawer';const showXmas=xmasTreeUp()||presentBoxes().length>0||(S.reveal||[]).length>0;
   if(tab==='tree'&&!showXmas)tab='drawer';
   const tabs=[['drawer','Drawer'],['style','Colors'],...(showXmas?[['tree','Christmas']]:[]),['prizes','Prizes']];
-  return nav(r.id==='home'?'My Room':r.name)+`<div class="largehead"><h1>${r.id==='home'?'My Room':esc(r.name)}</h1><p class="mute">You have <b class="num">${worldStars()}</b> stars. Prizes take real work, and school stars win the coolest ones.</p></div>
+  return nav(r.id==='home'?'My Room':r.name)+`<div class="largehead"><h1>${r.id==='home'?'My Room':esc(r.name)}</h1><p class="mute">You have <b class="num">${worldStars()}</b> ${plur(worldStars(),'star')}. Prizes take real work, and school stars win the coolest ones.</p></div>
   ${openRooms().length>1||next?`<div class="seg wrap roomtabs">${openRooms().map(q=>`<button class="${q.id===room?'on':''}" data-act="goroom" data-v="${q.id}">${esc(q.name)}</button>`).join('')}${next?`<button class="mystery" disabled>??? ${next.jan?'on January 1':'at '+roomAt(next)+' stars'}</button>`:''}</div>`:''}
   <section class="roomcard${S.arrange?' arranging':''}">${roomSvg(null,room)}</section>
-  <div class="row between"><button class="btn${S.arrange?' giftbtn':''}" data-act="arrange">${S.arrange?'Done moving':'Move things'}</button><button class="btn tint" data-act="closet">Open the closet</button><button class="btn quiet" data-act="room3d">${store.get('bl.room3d',true)&&!R3.fail?'Flat view':'3D view'}</button></div>
+  <div class="row between"><button class="btn${S.arrange?' giftbtn':''}" data-act="arrange">${S.arrange?'Done moving':'Move things'}</button><button class="btn tint" data-act="closet">Open the closet</button></div>
   ${selBar(room)}${L.me&&L.me.room===room?'':'<div class="row"><button class="btn tint" data-act="bringme">Bring me here</button></div>'}
   <div class="seg wrap">${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="rtab" data-v="${k}">${l}</button>`).join('')}</div>
   ${tab==='style'?stylePanel(room):tab==='tree'?treePanel():tab==='prizes'?prizePanel():drawerPanel(room)+critterPanel()}
