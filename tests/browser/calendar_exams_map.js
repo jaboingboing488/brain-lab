@@ -29,7 +29,7 @@ const first=(view,act,v,name)=>{S.view=view;render();
   if(!b||b.dataset.act!==act||b.dataset.v!==v){bad(view+': the first activity should be the test, got '+(b&&b.dataset.act+':'+b.dataset.v));return}
   if(!b.classList.contains('examtop')||!b.querySelector('h3').textContent.startsWith(name))bad(view+': test button label '+b.querySelector('h3').textContent);
   if($$(`[data-act="${act}"][data-v="${v}"]`).length!==1)bad(view+': the test should appear once');
-  const other=$$('.skill,.sbanner,.pagehero,.esbanner,.bracelet').find(e=>e.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
+  const other=$$('.skill,.pagehero,.esbanner,.bracelet').find(e=>e.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);/* the small stats banner and the review card may sit above the test */
   if(other)bad(view+': something large sits above the test: '+other.className);
 };
 first('math','start','exam','Practice Exam');

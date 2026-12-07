@@ -343,6 +343,10 @@ body.hwn .tab.on{color:#FF9A3C}
 @keyframes glow{50%{box-shadow:0 0 0 4px rgba(242,183,5,.5)}}
 .hola{font-size:.55em;color:var(--accent);font-weight:800;margin-left:6px}
 .skill.cur{box-shadow:inset 0 0 0 3px var(--accent),var(--shadow)}
+.sbanner{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 14px;border-radius:24px;padding:16px 18px;margin-top:14px;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:var(--shadow)}
+.sbanner h1{color:#fff;font-size:1.6rem;margin:0}.sbanner p{margin:2px 0 0;font-weight:600;font-size:.9rem;opacity:.95}
+.sbanner .sbc{display:flex;gap:8px}.sbanner .sbc div{background:rgba(255,255,255,.22);border-radius:16px;padding:6px 12px;text-align:center;min-width:58px}.sbanner .sbc b{display:block;font:800 1.25rem var(--f-num)}.sbanner .sbc span{font-size:.72rem;font-weight:700}
+@media(max-width:520px){.sbanner{grid-template-columns:1fr}}
 .pagehero{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:24px;padding:16px 18px;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:var(--shadow)}
 .pagehero b{display:block;font-size:1.05rem}.pagehero span{font-size:.82rem;font-weight:600;opacity:.96}
 .pagehero .x{font:800 2rem var(--f-num);background:rgba(255,255,255,.22);border-radius:18px;padding:6px 14px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
@@ -1964,14 +1968,14 @@ function mathView(){
   const chips=GROUPS.map(g=>`<button class="chip ${S.topics.includes(g.k)?'on':''}" aria-pressed="${S.topics.includes(g.k)}" data-act="topic" data-v="${g.k}">${g.label}</button>`).join('');
   const skill=k=>{const a=acc[k],p=a.n?Math.round(100*a.c/a.n):null;
     return`<button class="skill" data-act="skill" data-v="${k}"><b>${esc(TYPES[k].label)}</b><span class="track2"><span class="fill ${p!==null&&p<70?'low':''}" style="width:${p||0}%"></span></span><small>${p===null?'Not tried yet':p+'% right'} · Level ${mathLevel(k)}</small></button>`};
-  return nav('Math')+`<div class="largehead"><h1>Math</h1><p class="mute">Pick one skill to practice, or play a mix.</p></div>
+  return nav('Math')+`${subjBanner('math','Math','Pick one skill to practice, or play a mix.')}
   <section class="modes topexam">
     ${examTop('start','exam','Practice Exam',`${examLen()} questions, no hints${timerOn()?`, ${fmtT(EXAM_SECS)} each`:''}. Match day!`,'Show what you know. Exam prizes are won here.')}
     ${m('smart','rocket','Smart Practice',`${sessLen()} questions picked just for you. Hints help.`)}
     ${m('guided','ball','Guided Practice',`${sessLen()} questions with hints and a second try.`)}
   </section>
   <section class="card"><h3>What should the mix include?</h3><div class="chips">${chips}</div><p class="mute">Smart Practice and Guided Practice use these topics. The Practice Exam always uses the same mix as the real test.</p></section>
-  ${subjHero('math')}${counterHtml('math')}${braceletHtml('math')}
+  ${subjHero('math')}${braceletHtml('math')}
   <div class="sect">Practice one skill</div>
   ${SKILL_SECTIONS.map(([t,ks])=>`<div class="sect" style="padding-top:0;color:var(--accent)">${t}</div><section class="skills">${ks.map(skill).join('')}</section>`).join('')}
   ${tabbar('math')}`;
@@ -2504,16 +2508,17 @@ function geoView(){
   const reg=S.geoRegion||'all';
   const gm=k=>{const g=GEO_GAMES[k];return`<button class="mode ${g.lead?'lead':''}" data-act="gstart" data-v="${k}"><span class="ic">${ICON[g.ic]}</span><span><h3>${g.name}</h3><span class="d">${g.d}</span></span>${ICON.next}</button>`};
   const chips=['all',...Object.keys(REGIONS)].map(k=>`<button class="${reg===k?'on':''}" data-act="gregion" data-v="${k}">${k==='all'?'All 50':REGIONS[k]}</button>`).join('');
-  return nav('Geography')+`<div class="largehead"><h1>Geography</h1><p class="mute">Learn the 50 state capitals. Writing the capital yourself is the best way to remember how it is spelled.</p></div>
+  return nav('Geography')+`${subjBanner('geo','Geography','Learn the 50 state capitals. Writing the capital yourself is the best way to remember how it is spelled.')}
   <section class="modes topexam">${examTop('gstart','gtest',GEO_GAMES.gtest.name,`${Math.min(10,STATES.filter(s=>reg==='all'||s.r===reg).length)} capitals from <b>${reg==='all'?'all 50 states':'the '+REGIONS[reg]}</b> to write, no hints, one try each.`,'Only this test masters a state.')}</section>
   <div class="sect">Pick a region for the test and the games</div><div class="seg wrap">${chips}</div>
-  ${subjHero('geo')}${counterHtml('geo')}${mapCard()}
-  <p class="mute" style="padding-inline:6px">A state turns green when you pass it on the Capitals Test.</p>
   <div class="sect">Our home state</div>
   <section class="modes"><button class="mode" data-act="flfacts"><span class="ic">${ICON.sun}</span><span><h3>Florida Fast Facts</h3><span class="d">${FL_FACTS.length} things to know about the Sunshine State.</span></span>${ICON.next}</button>${gm('fl')}</section>
-  <div class="sect">Games</div>
-  <section class="modes">${['wcap','wstate','map','pcap','pstate'].map(gm).join('')}
-    <button class="mode" data-act="gstudy"><span class="ic">${ICON.cards}</span><span><h3>Flash Cards</h3><span class="d">Flip through the states and capitals. No score, just learn.</span></span>${ICON.next}</button></section>
+  <div class="sect">Learn</div>
+  <section class="modes"><button class="mode" data-act="gstudy"><span class="ic">${ICON.cards}</span><span><h3>Flash Cards</h3><span class="d">Flip through the states and capitals. No score, just learn.</span></span>${ICON.next}</button></section>
+  <div class="sect">Play</div>
+  <section class="modes">${['wcap','wstate','map','pcap','pstate'].map(gm).join('')}</section>
+  ${subjHero('geo')}${mapCard()}
+  <p class="mute" style="padding-inline:6px">A state turns green when you pass it on the Capitals Test.</p>
   ${tabbar('geo')}`;
 }
 function gStudyView(){
@@ -3416,6 +3421,12 @@ function act(a,v,d){
 
 ICON.es='<svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="currentColor"/><text x="12" y="13.4" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="-apple-system,Inter,sans-serif">Ñ</text></svg>';
 const SUBTAG={math:['Math pays double','×2','A right answer on the first try, with no hint, earns about 2 stars. A hint or a second try earns half. Each activity scores once a day, and a practice exam can pay up to 66.'],spell:['Spelling pays double','×2','A right answer on the first try, with no hint, earns about 2 stars. A hint or a second try earns half. Each activity scores once a day, and the Spelling Practice Exam can pay up to 66.'],geo:['Geography stars','×1','A right answer on the first try, with no hint, earns 1 star, and a perfect game adds 5. A hint or a second try earns half. Each activity scores once a day.']};
+/* the first card on a subject screen: sessions, today and stars */
+function subjBanner(sub,title,line){
+  const c=sessCounts()[sub],col=SUBCOL[sub],list=S.sessions.filter(s=>subjOf(s)===sub),stars=list.reduce((n,s)=>n+(s.stars||0),0);
+  return`<section class="sbanner" style="--c1:${col[0]};--c2:${col[1]}"><div><h1>${title}</h1><p>${line}</p></div>
+  <div class="sbc"><div><b class="num">${c.total}</b><span>${plur(c.total,'session')}</span></div><div><b class="num">${c.today}</b><span>today</span></div><div><b class="num">${stars}</b><span>${plur(stars,'star')}</span></div></div></section>`;
+}
 function subjHero(sub){
   const t=SUBTAG[sub],col=SUBCOL[sub];
   return`<section class="pagehero" style="--c1:${col[0]};--c2:${col[1]}"><div><b>${t[0]}</b><span>${t[2]}</span></div><div class="x">${t[1]}</div></section>`;
@@ -3450,11 +3461,11 @@ const esBare=s=>s.replace(/^(el|la|los|las)\s+/i,'');
 const esLetters=w=>[...esBare(w.es)].filter(ch=>/[a-záéíóúñü]/i.test(ch));
 const esTileOk=w=>{const n=esLetters(w).length;return n>=3&&n<=9&&!/\s/.test(esBare(w.es))};
 const ES_GAMES={
-  es2en:{name:'Pick the English',d:'Read the Spanish word and pick what it means.',ic:'check',lead:1},
-  en2es:{name:'Pick the Spanish',d:'See the English and pick the Spanish word.',ic:'quote'},
-  listen:{name:'Listen and pick',d:'Hear the Spanish word, then pick its meaning.',ic:'speaker'},
-  type:{name:'Type the Spanish',d:'Write the Spanish word yourself. Writing makes it stick.',ic:'pencil'},
-  tiles:{name:'Letter tiles',d:'Put the letters in order to spell the Spanish word.',ic:'shuffle'},
+  es2en:{name:'Elige el inglés',d:'Read the Spanish word and pick what it means.',ic:'check',lead:1},
+  en2es:{name:'Elige el español',d:'See the English and pick the Spanish word.',ic:'quote'},
+  listen:{name:'Escucha y elige',d:'Hear the Spanish word, then pick its meaning.',ic:'speaker'},
+  type:{name:'Escríbelo',d:'Write the Spanish word yourself. Writing makes it stick.',ic:'pencil'},
+  tiles:{name:'Ordena las letras',d:'Put the letters in order to spell the Spanish word.',ic:'shuffle'},
   test:{name:'Spanish Test',d:'The official test: 20 mixed questions, no hints. Words are mastered here, and it pays the most stars.',ic:'trophy'}
 };
 const esLesson=()=>ES_LESSONS.find(l=>l.id===S.eslesson)||ES_LESSONS[0];
@@ -4660,7 +4671,7 @@ function makeQL(type,fmt,level){
 const DECOR=[];
 function decorate(){
   const sub={math:'math',spell:'spell',es:'es',geo:'geo'}[S.view];
-  if(sub){const h=document.querySelector('.topexam')||document.querySelector('.largehead');if(h&&!document.querySelector('.rvcard'))h.insertAdjacentHTML('afterend',reviewCard(sub))}
+  if(sub){const h=document.querySelector('.sbanner')||document.querySelector('.topexam')||document.querySelector('.largehead');if(h&&!document.querySelector('.rvcard'))h.insertAdjacentHTML('afterend',reviewCard(sub))}
   const done=todayActs();
   const key=(a,v)=>a==='spgame'||a==='spstart'?'spell:'+v:a==='gstart'?'geo:'+v:a==='esgame'?'es:'+v:a==='start'?'math:'+v:a==='skill'?'math:skill-'+v:null;
   document.querySelectorAll('[data-act="spgame"],[data-act="spstart"],[data-act="gstart"],[data-act="esgame"],[data-act="start"],[data-act="skill"]').forEach(el=>{
@@ -4699,7 +4710,7 @@ function mountRoom3d(){
 }
 DECOR.push(mountRoom3d);
 let load3dOnce=null;
-function load3d(){return load3dOnce||(load3dOnce=import('./room3d.js?v=r7-7'))}
+function load3d(){return load3dOnce||(load3dOnce=import('./room3d.js?v=r7-8'))}
 
 /* ----- the 3D portrait on the home card and in the closet; the flat drawing stays if the browser cannot do 3D ----- */
 const PORT={cache:new Map(),fail:false};
@@ -5274,9 +5285,9 @@ function r6act(a,v,d){
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 </script>
-<script src="catalog.js?v=r7-7"></script>
-<script src="usmap.js?v=r7-7"></script>
-<script src="world.js?v=r7-7"></script>
+<script src="catalog.js?v=r7-8"></script>
+<script src="usmap.js?v=r7-8"></script>
+<script src="world.js?v=r7-8"></script>
 <script>
 if(typeof worldPointers!=='function'||typeof CAT==='undefined'||typeof usMap!=='function'){
   document.getElementById('app').innerHTML='<section class="card" style="margin:24px"><h2>One more step</h2><p>Part of the lab did not load. Connect to the internet, then reload this page. Your practice is saved.</p></section>';
